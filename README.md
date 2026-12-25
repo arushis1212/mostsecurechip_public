@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **Status: in development, not ready for use.** The design is complete in RTL and matches its software model in simulation. Three core properties are proven. The security audits, fault and leakage tests, independent review and chip layout have not been done. The repository name is the goal, not a claim: no chip is unhackable, and this one has never been manufactured.
+> **In development.** QED-1 has passed RTL simulation, five formal checks and an initial set of pre-layout wiring checks. Layout, physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
 
 ## The idea
 
@@ -48,15 +48,20 @@ The full threat model, interface, module contracts and theorem list are in [docs
 | Check | Result |
 |---|---|
 | Ascon-CXOF128 model against the official vectors | All 1,089 match |
-| Full chip against the software model, over SPI | All 230 commands match, each answered in exactly 1,536 cycles |
+| Full chip against the software model, over SPI | All 1,404 commands matched across 18 sessions, including the 256-use attestation limit and recovery after a ratchet. Raw entropy bytes were excluded from model comparison. All frame CRCs were checked |
+| SPI busy interval from go until ready, unless reset | Exactly 1,536 cycles by induction |
+| Keyed commands require RNG readiness at acceptance | Proven by induction for both register polarities |
+| RNG health test | 20,138 simulated cycles covering the repetition and proportion cutoffs, invalid samples, startup and sticky failure |
 | Masked data path equals an unmasked reference, for all shares, masks, inputs and commands | Proven (k-induction, one solver) |
 | Lifecycle and use counters only move forward; an alarm kills the chip on the next cycle | Proven (k-induction, one solver) |
 | The merger releases a value only when both copies agree | Proven (k-induction, one solver) |
-| One planted bug for each proof | All three caught |
+| One planted bug for each proof | All five caught |
 
-**Not done yet:** proof that no gate sees both halves of a secret, isolation of keys from the pins and random number generator in the final netlist, fault injection, leakage simulation, coverage, chip layout, and independent review. The simulation uses a stand-in for the ring-oscillator noise source.
+The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on a mapped sky130 design. They checked paths to the controllers, output pins and RNG, the inputs to both copies, and the survival of 7,907 security register bits. All five negative controls were detected.
 
-The proofs describe the source code, not a manufactured chip.
+**Still open** are the masking and CRC checks, final netlist isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
+
+The formal results apply to the RTL. Each property has been checked with one solver.
 
 ## Run it
 
@@ -69,7 +74,7 @@ Simulation and proofs need [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-su
     export OSS_CAD=/path/to/oss-cad-suite
     . scripts/env.sh
     scripts/lint.sh
-    python3 scripts/regress.py
+    python3 scripts/regress.py -j 3
 
 | Path | Contents |
 |---|---|

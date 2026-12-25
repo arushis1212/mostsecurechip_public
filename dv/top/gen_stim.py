@@ -9,10 +9,10 @@ import random, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
-from qed_model import EMPTY, OP, Chip, crc32, encode_request, encode_response, key_share1_wire
+from qed_model import EMPTY, OP, ST_OK, ST_REFUSED, Chip, crc32, encode_request, encode_response, key_share1_wire
 
 SPEC_CRCS = ["3a96f883", "9c986f21", "a6690875", "b00cad15", "580e5c27", "0454700c", "34cd72bc", "aa20943d"]
-SESSIONS, COMMANDS = 6, 30
+SESSIONS, COMMANDS = 16, 64
 RESET = f"{0:0172x} 0 {0:0140x} 0"
 
 
@@ -56,9 +56,14 @@ def main():
     spec = list(lines(spec_sequence()))
     crcs = [l.split()[2][-8:] for l in spec[1:]]
     assert crcs == SPEC_CRCS, crcs
-    out = spec + [l for seed in range(SESSIONS) for l in lines(random_session(random.Random(seed)))]
+    # Check the exact acceptance boundary, refusal, and recovery after a ratchet.
+    prov, _, attest, _, ratchet, *_ = spec_sequence()
+    edge = list(lines([prov] + [attest] * 257 + [ratchet, attest]))
+    statuses = [int(line.split()[2][:4], 16) for line in edge[1:]]
+    assert statuses == [ST_OK] * 257 + [ST_REFUSED, ST_OK, ST_OK]
+    out = spec + edge + [l for seed in range(SESSIONS) for l in lines(random_session(random.Random(seed)))]
     Path(__file__).with_name("stim.txt").write_text("\n".join(out) + "\n")
-    print(f"{sum(l != RESET for l in out)} commands in {SESSIONS + 1} sessions")
+    print(f"{sum(l != RESET for l in out)} commands in {SESSIONS + 2} sessions")
 
 
 if __name__ == "__main__":

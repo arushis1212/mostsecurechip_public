@@ -59,10 +59,23 @@ def sim_job(root, build, tb):
 def formal_job(build, sby, want):
     out = build / "formal" / want / sby.stem
     out.mkdir(parents=True, exist_ok=True)
-    _, log = run(["sby", "-f", "--prefix", str(out / "work"), sby.name], sby.parent, FORMAL_TIMEOUT_S)
+    rc, tasks = run(["sby", "--dumpdefaults", sby.name], sby.parent, 30)
+    if rc:
+        (out / "log.txt").write_text(tasks)
+        return False, tasks
+    # A killed process can leave a partial log containing only passing tasks.
+    names = tasks.split() or [""]
+    expected = sorted("work_" + name if name else "work" for name in names)
+    rc, log = run(["sby", "-j", "1", "-f", "--prefix", str(out / "work"), sby.name],
+                  sby.parent, FORMAL_TIMEOUT_S)
+    done = re.findall(r"\[([^\]]+)\] DONE \((\w+)", log)
+    actual = sorted(Path(path).name for path, _ in done)
+    if actual != expected:
+        log += f"\nExpected task directories {expected}, got {actual}\n"
     (out / "log.txt").write_text(log)
-    done = re.findall(r"DONE \((\w+)", log)
-    return bool(done) and all(d == want for d in done), log
+    # An expected FAIL exits 0 with 'expect fail', otherwise 2.
+    return (rc == 0 or (want == "FAIL" and rc == 2)) and actual == expected and all(
+        status == want for _, status in done), log
 
 
 def collect(root, build, pattern):

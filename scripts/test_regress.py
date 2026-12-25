@@ -2,6 +2,8 @@
 """Checks that regress.py cannot report a false pass."""
 import json, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
+import regress
 
 RUNNER = Path(__file__).with_name("regress.py")
 DUT = "module d(input logic clk, output logic [3:0] q);\n initial q=0;\n always_ff @(posedge clk) if (q!=%d) q<=q+1;\n always_comb assert(q<=9);\nendmodule\n"
@@ -10,6 +12,14 @@ TB = 'module %s; initial begin %s end endmodule\n'
 
 
 class Runner(unittest.TestCase):
+    def test_missing_or_repeated_task(self):
+        result = "SBY 12:00:00 [dir/work_a] DONE (PASS, rc=0)\n"
+        with tempfile.TemporaryDirectory() as d:
+            for log in (result, result * 2):
+                with patch.object(regress, "run", side_effect=[(0, "a\nb\n"), (0, log)]):
+                    ok, _ = regress.formal_job(Path(d), Path("multi.sby"), "PASS")
+                    self.assertFalse(ok)
+
     def test_verdicts(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "r"
@@ -33,7 +43,7 @@ class Runner(unittest.TestCase):
             sby("formal/mutants/m_missed.sby", "prove", 5, "ok.sv", "../..")
             sby("formal/mutants/m_unknown.sby", "prove", 5, "bug.sv", "../..")
             out = Path(d) / "o.json"
-            p = subprocess.run([sys.executable, str(RUNNER), "--root", str(root), "--build", d + "/b", "--json", str(out)],
+            p = subprocess.run([sys.executable, str(RUNNER), "-j", "3", "--root", str(root), "--build", d + "/b", "--json", str(out)],
                                stdout=subprocess.PIPE, text=True)
             got = {r["name"] for r in json.loads(out.read_text()) if r["ok"]}
             self.assertEqual(got, {"tb_good", "tb_vgood", "f_ok", "m_caught"}, p.stdout)

@@ -1,0 +1,25 @@
+# Planted bug: increment the SPI busy timer by two.
+[options]
+mode bmc
+depth 16
+expect fail
+
+[engines]
+smtbmc yices
+
+[script]
+exec -expect-return 0 -- sed "s/tmr + 11'd1/tmr + 11'd2/" spi_frame.sv > mutated.sv
+exec -expect-return 1 -- cmp -s spi_frame.sv mutated.sv
+read_verilog -sv qed_pkg.sv prims.sv mutated.sv
+hierarchy -check -top spi_frame
+proc
+expose spi_frame/w:tmr
+read_verilog -formal -sv spi_t2.sv
+prep -flatten -top spi_t2
+opt -full
+
+[files]
+../../rtl/qed_pkg.sv
+../../rtl/prims.sv
+../../rtl/spi_frame.sv
+../spi_t2.sv

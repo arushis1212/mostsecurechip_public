@@ -27,6 +27,16 @@ module tb_qed_top;
   int fd, bits, raw, cycles, commands = 0, bad = 0, resets = 0;
   bit corrupt;
 
+  // For raw entropy responses the model cannot predict the last 128 data bits.
+  // Check the wire CRC over the actual data, even for those frames.
+  function automatic logic [31:0] wire_crc(input logic [527:0] data);
+    logic [31:0] crc;
+    crc = '1;
+    for (int i = 527; i >= 0; i--)
+      crc = {crc[30:0], 1'b0} ^ ((crc[31] ^ data[i]) ? 32'h04C11DB7 : 32'd0);
+    return crc;
+  endfunction
+
   task automatic reset_chip();
     rst_n = 0;
     repeat (5) @(posedge clk);
@@ -81,7 +91,7 @@ module tb_qed_top;
         receive();
         diff = got ^ want;
         if (raw != 0) diff[159:0] = '0;  // raw entropy and the CRC over it
-        if (diff != 0) begin
+        if (diff !== '0 || wire_crc(got[RSP-1:32]) !== got[31:0]) begin
           if (!corrupt) $display("command %0d:\n got  %h\n want %h", commands, got, want);
           bad++;
         end
@@ -93,7 +103,7 @@ module tb_qed_top;
       end
     end
     $display("%0d commands, %0d resets, %0d bad", commands, resets, bad);
-    if (corrupt ? (bad == commands && commands > 0) : (bad == 0 && commands > 200)) $display("TEST PASSED");
+    if (commands == 1404 && resets == 18 && bad == (corrupt ? commands : 0)) $display("TEST PASSED");
     else $display("TEST FAILED");
     $finish;
   end

@@ -1,0 +1,27 @@
+[tasks]
+prove
+reach
+
+[options]
+prove: mode prove
+prove: depth 4
+reach: mode cover
+reach: depth 16
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv spi_frame.sv
+hierarchy -check -top spi_frame
+proc
+expose spi_frame/w:tmr
+read_verilog -formal -sv spi_t2.sv
+prep -flatten -top spi_t2
+opt -full
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/spi_frame.sv
+spi_t2.sv

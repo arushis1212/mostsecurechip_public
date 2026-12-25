@@ -1,0 +1,39 @@
+{
+  "view": "pre-layout sky130_fd_sc_hd, LFSR, SAMPLE_DIV=64",
+  "yosys": "Yosys 0.72+113",
+  "sha256": {
+    "elaborated.json": "f4c274c738cab1eb88b8cd01db4b2471bb3b31265ef8a53d074e15fb8d6f6efd",
+    "topflat.json": "08c5aa9b38e8ff0175e467d1ef5e59cf0c834a43df1c0b871b4988ee195a126e",
+    "tt.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135"
+  },
+  "counts": {
+    "mapped_cells": 67276,
+    "flops": 11713,
+    "security_flops": 7907,
+    "data_flops": 7680,
+    "control_flops": 222,
+    "payload_flops": 512,
+    "rng_cells": 7335,
+    "output_pins": 6,
+    "release_bits": 128,
+    "uncut_data_flops": 7680,
+    "copy_cells": [
+      23789,
+      29131
+    ]
+  },
+  "passed": [
+    "T1",
+    "T4",
+    "T6 structural",
+    "T9",
+    "T13"
+  ],
+  "negative_controls_caught": [
+    "T1",
+    "T4",
+    "T9",
+    "T6",
+    "T13"
+  ]
+}
