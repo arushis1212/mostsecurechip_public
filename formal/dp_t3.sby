@@ -1,0 +1,28 @@
+# T3: the masked data path equals an unmasked reference for all shares, masks, inputs and commands.
+[tasks]
+inv0
+inv1
+
+[options]
+mode prove
+depth 3
+timeout 1500
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -sv -formal -DQED_FORMAL qed_pkg.sv prims.sv ascon_lin.sv ascon_dom.sv qed_ctl.sv qed_dp.sv dp_t3.sv
+inv1: chparam -set INV 1 t3
+prep -flatten -top t3
+memory_map
+opt -full
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/ascon_lin.sv
+../rtl/ascon_dom.sv
+../rtl/qed_ctl.sv
+../rtl/qed_dp.sv
+dp_t3.sv

@@ -1,0 +1,25 @@
+# T7: lifecycle, budgets and counters only move forward; an alarm gives DEAD on the next cycle.
+[tasks]
+inv0
+inv1
+
+[options]
+mode prove
+depth 3
+timeout 1500
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -sv -formal qed_pkg.sv prims.sv qed_ctl.sv ctl_t7.sv
+inv1: chparam -set INV 1 ctlp
+prep -flatten -top ctlp
+memory_map
+opt -full
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/qed_ctl.sv
+ctl_t7.sv

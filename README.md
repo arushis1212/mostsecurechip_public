@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **Status: in development.** The specification and reference model are published here. RTL, proofs, tests and layout will be added once they pass their checks. The repository name is the goal, not a claim: no chip is unhackable, and this one has never been manufactured.
+> **Status: in development, not ready for use.** The design is complete in RTL and matches its software model in simulation. Three core properties are proven. The security audits, fault and leakage tests, independent review and chip layout have not been done. The repository name is the goal, not a claim: no chip is unhackable, and this one has never been manufactured.
 
 ## The idea
 
@@ -43,11 +43,42 @@ It can measure boot state, attest it with symmetric tags, derive secrets bound t
 
 The full threat model, interface, module contracts and theorem list are in [docs/SPEC.md](docs/SPEC.md).
 
-## Try the reference model
+## What has been checked
+
+| Check | Result |
+|---|---|
+| Ascon-CXOF128 model against the official vectors | All 1,089 match |
+| Full chip against the software model, over SPI | All 230 commands match, each answered in exactly 1,536 cycles |
+| Masked data path equals an unmasked reference, for all shares, masks, inputs and commands | Proven (k-induction, one solver) |
+| Lifecycle and use counters only move forward; an alarm kills the chip on the next cycle | Proven (k-induction, one solver) |
+| The merger releases a value only when both copies agree | Proven (k-induction, one solver) |
+| One planted bug for each proof | All three caught |
+
+**Not done yet:** proof that no gate sees both halves of a secret, isolation of keys from the pins and random number generator in the final netlist, fault injection, leakage simulation, coverage, chip layout, and independent review. The simulation uses a stand-in for the ring-oscillator noise source.
+
+The proofs describe the source code, not a manufactured chip.
+
+## Run it
+
+The reference model needs only Python 3:
 
     cd model && python3 test_ascon.py
 
-This checks the Ascon-CXOF128 model against all 1,089 official test vectors. It needs only Python 3.
+Simulation and proofs need [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) (2026-12-24 was used), installed in a path without spaces:
+
+    export OSS_CAD=/path/to/oss-cad-suite
+    . scripts/env.sh
+    scripts/lint.sh
+    python3 scripts/regress.py
+
+| Path | Contents |
+|---|---|
+| `rtl/` | Chip source (SystemVerilog) |
+| `dv/`, `model/` | Simulation and software models |
+| `formal/` | Proofs; `formal/mutants/` holds the planted bugs |
+| `docs/SPEC.md` | Specification, threat model and theorem list |
+
+In the specification, the "prototype status" column describes an earlier prototype. The table above is the status of this code.
 
 ## Licence
 

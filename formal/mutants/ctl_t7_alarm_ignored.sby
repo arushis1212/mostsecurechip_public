@@ -1,0 +1,23 @@
+# Planted bug: the control unit ignores the alarm input.
+# The real RTL is patched at build time; cmp stops the job if the patch no longer applies.
+[options]
+mode bmc
+depth 8
+expect fail
+
+[engines]
+smtbmc yices
+
+[script]
+exec -expect-return 0 -- sed "s/|| alarm_i//" qed_ctl.sv > mutated.sv
+exec -expect-return 1 -- cmp -s qed_ctl.sv mutated.sv
+read_verilog -sv -formal qed_pkg.sv prims.sv mutated.sv ctl_t7.sv
+prep -flatten -top ctlp
+memory_map
+opt -full
+
+[files]
+../../rtl/qed_pkg.sv
+../../rtl/prims.sv
+../../rtl/qed_ctl.sv
+../ctl_t7.sv

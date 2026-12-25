@@ -1,0 +1,18 @@
+# T6 (merger part): a released lane always equals both copies' strobed lanes, whatever the inputs do.
+[options]
+mode prove
+depth 5
+timeout 1500
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -sv -formal qed_pkg.sv prims.sv qed_merge.sv merge_t6.sv
+prep -flatten -top mrg
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/qed_merge.sv
+merge_t6.sv

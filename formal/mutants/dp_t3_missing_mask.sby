@@ -1,0 +1,26 @@
+# Planted bug: one cross-domain product is stored without its mask.
+# The real RTL is patched at build time; cmp stops the job if the patch no longer applies.
+[options]
+mode bmc
+depth 10
+expect fail
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+exec -expect-return 0 -- sed "s/c1 <= (a1 \& b0) ^ z/c1 <= (a1 \& b0)/" prims.sv > mutated.sv
+exec -expect-return 1 -- cmp -s prims.sv mutated.sv
+read_verilog -sv -formal -DQED_FORMAL qed_pkg.sv mutated.sv ascon_lin.sv ascon_dom.sv qed_ctl.sv qed_dp.sv dp_t3.sv
+prep -flatten -top t3
+memory_map
+opt -full
+
+[files]
+../../rtl/qed_pkg.sv
+../../rtl/prims.sv
+../../rtl/ascon_lin.sv
+../../rtl/ascon_dom.sv
+../../rtl/qed_ctl.sv
+../../rtl/qed_dp.sv
+../dp_t3.sv
