@@ -45,6 +45,11 @@ Read the [threat assessment](docs/THREATS.md) for DRAM disturbance, supply fault
 
 ## What has been checked
 
+The [full public regression](evidence/regress_full.json) passed 36 of 36
+jobs at the recorded commit. The suite includes five simulation jobs, fifteen
+formal checks and sixteen groups of planted errors. Each of the twenty
+planted errors had to cause an explicit assertion failure.
+
 | Check | Result |
 |---|---|
 | Ascon-CXOF128 model against the official vectors | All 1,089 match |

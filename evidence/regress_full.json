@@ -1,0 +1,222 @@
+{
+  "commit": "25536fd53b027f257e5ec92f5c81516bed2beac6",
+  "negative_control_tasks": 20,
+  "jobs": [
+    {
+      "kind": "formal",
+      "name": "copy_boundary",
+      "ok": true,
+      "seconds": 25.0
+    },
+    {
+      "kind": "formal",
+      "name": "copy_t8",
+      "ok": true,
+      "seconds": 53.3
+    },
+    {
+      "kind": "formal",
+      "name": "ctl_budget",
+      "ok": true,
+      "seconds": 4.0
+    },
+    {
+      "kind": "formal",
+      "name": "ctl_schedule",
+      "ok": true,
+      "seconds": 5.0
+    },
+    {
+      "kind": "formal",
+      "name": "ctl_t10",
+      "ok": true,
+      "seconds": 4.7
+    },
+    {
+      "kind": "formal",
+      "name": "ctl_t7",
+      "ok": true,
+      "seconds": 4.1
+    },
+    {
+      "kind": "formal",
+      "name": "dp_t3",
+      "ok": true,
+      "seconds": 145.4
+    },
+    {
+      "kind": "formal",
+      "name": "interlock",
+      "ok": true,
+      "seconds": 2.2
+    },
+    {
+      "kind": "formal",
+      "name": "mask_schedule",
+      "ok": true,
+      "seconds": 18.9
+    },
+    {
+      "kind": "formal",
+      "name": "merge_t6",
+      "ok": true,
+      "seconds": 2.4
+    },
+    {
+      "kind": "formal",
+      "name": "spi_crc",
+      "ok": true,
+      "seconds": 1.6
+    },
+    {
+      "kind": "formal",
+      "name": "spi_t2",
+      "ok": true,
+      "seconds": 2.2
+    },
+    {
+      "kind": "formal",
+      "name": "spi_wipe",
+      "ok": true,
+      "seconds": 2.4
+    },
+    {
+      "kind": "formal",
+      "name": "top_alignment",
+      "ok": true,
+      "seconds": 29.2
+    },
+    {
+      "kind": "formal",
+      "name": "top_response",
+      "ok": true,
+      "seconds": 25.8
+    },
+    {
+      "kind": "mutant",
+      "name": "copy_boundary",
+      "ok": true,
+      "seconds": 5.1
+    },
+    {
+      "kind": "mutant",
+      "name": "copy_t8",
+      "ok": true,
+      "seconds": 15.7
+    },
+    {
+      "kind": "mutant",
+      "name": "ctl_budget",
+      "ok": true,
+      "seconds": 2.5
+    },
+    {
+      "kind": "mutant",
+      "name": "ctl_schedule",
+      "ok": true,
+      "seconds": 1.4
+    },
+    {
+      "kind": "mutant",
+      "name": "ctl_t10_unready",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "kind": "mutant",
+      "name": "ctl_t7_alarm_ignored",
+      "ok": true,
+      "seconds": 1.0
+    },
+    {
+      "kind": "mutant",
+      "name": "dp_t3_missing_mask",
+      "ok": true,
+      "seconds": 7.8
+    },
+    {
+      "kind": "mutant",
+      "name": "interlock",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "kind": "mutant",
+      "name": "mask_schedule",
+      "ok": true,
+      "seconds": 8.3
+    },
+    {
+      "kind": "mutant",
+      "name": "merge_t6_no_compare",
+      "ok": true,
+      "seconds": 0.8
+    },
+    {
+      "kind": "mutant",
+      "name": "spi_crc",
+      "ok": true,
+      "seconds": 0.8
+    },
+    {
+      "kind": "mutant",
+      "name": "spi_t2_fast_timer",
+      "ok": true,
+      "seconds": 0.8
+    },
+    {
+      "kind": "mutant",
+      "name": "spi_wipe",
+      "ok": true,
+      "seconds": 1.6
+    },
+    {
+      "kind": "mutant",
+      "name": "top_alignment",
+      "ok": true,
+      "seconds": 24.7
+    },
+    {
+      "kind": "mutant",
+      "name": "top_payload",
+      "ok": true,
+      "seconds": 16.3
+    },
+    {
+      "kind": "mutant",
+      "name": "top_response",
+      "ok": true,
+      "seconds": 48.3
+    },
+    {
+      "kind": "sim",
+      "name": "tb_ctl_limits",
+      "ok": true,
+      "seconds": 52.8
+    },
+    {
+      "kind": "sim",
+      "name": "tb_interlock",
+      "ok": true,
+      "seconds": 12.8
+    },
+    {
+      "kind": "sim",
+      "name": "tb_qed_top",
+      "ok": true,
+      "seconds": 57.1
+    },
+    {
+      "kind": "sim",
+      "name": "tb_rng_health",
+      "ok": true,
+      "seconds": 0.3
+    },
+    {
+      "kind": "sim",
+      "name": "tb_spi_alarm",
+      "ok": true,
+      "seconds": 0.2
+    }
+  ]
+}
