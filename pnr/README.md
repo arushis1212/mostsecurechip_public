@@ -79,3 +79,23 @@ asynchronous controls of 3,150, 4,271 and 4,271 flops respectively. The
 comparison to the original netlist checks the individual destinations.
 This is connectivity evidence. Pulse width, recovery, removal, reset
 skew and brownout behavior require separate timing and physical checks.
+
+## Checking a complete run
+
+    python3 scripts/audit/mapping.py pnr/core/build
+    python3 scripts/audit/elaboration.py pnr/core/build
+    python3 pnr/check_core.py pnr/core/build pnr/core/runs/<run>/final
+
+The combined checker requires the recorded hashes of the Liberty file,
+elaborated and generic snapshots, mapped JSON and serialized Verilog.
+Different inputs require a fresh evidence review. It checks the final
+metrics and oscillator loops, compares the netlists and audits the resets
+against the same final file. The gate requires zero reported fanout,
+slew, capacitance, hold, setup and filtered annotation violations overall
+and separately for every combination of minimum, nominal and maximum RC
+with the three specified process, voltage and temperature corners.
+Missing corners and renamed substitutes fail the check.
+
+The checker verifies the recorded digital evidence. It trusts the tools,
+their reports, the selected constraints and the mapping input records.
+It cannot establish physical fault resistance or production readiness.

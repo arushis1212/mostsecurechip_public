@@ -7,7 +7,11 @@ import math
 from pathlib import Path
 import re
 
+CORNERS = frozenset(f"{rc}_{pvt}" for rc in ("min", "nom", "max")
+                    for pvt in ("tt_025C_1v80", "ss_100C_1v60", "ff_n40C_1v95"))
+
 ZERO = (
+    "design__max_fanout_violation__count",
     "route__drc_errors", "magic__drc_error__count", "klayout__drc_error__count",
     "design__lvs_error__count", "design__lvs_device_difference__count",
     "design__lvs_net_difference__count", "design__lvs_property_fail__count",
@@ -25,14 +29,22 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def corner_values(metrics, key):
+    prefix = key + "__corner:"
+    values = {k[len(prefix):]: v for k, v in metrics.items() if k.startswith(prefix)}
+    require(values.keys() == CORNERS, f"wrong corners for {key}")
+    return list(values.values())
+
+
 def check_metrics(metrics):
     for key in ZERO:
         require(metrics.get(key) == 0, f"{key} missing or nonzero: {metrics.get(key)}")
+        if key.startswith(("timing__", "design__max_")):
+            require(all(v == 0 for v in corner_values(metrics, key)), f"nonzero {key} corner")
     worst = {}
     for kind in ("setup", "hold"):
         main = f"timing__{kind}__ws"
-        corners = [v for k, v in metrics.items() if k.startswith(main + "__corner:")]
-        require(len(corners) == 9, f"expected nine {kind} timing corners")
+        corners = corner_values(metrics, main)
         require(all(math.isfinite(x) and x >= 0 for x in [metrics[main], *corners]),
                 f"{kind} slack failed")
         worst[kind] = min(corners)
