@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **In development.** QED-1 has passed RTL simulation, formal checks of fourteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. **The first routed core failed the 40 MHz timing target and electrical checks.** Physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
+> **In development.** QED-1 has passed RTL simulation, formal checks of fourteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. **The second layout passed setup and hold at 40 MHz. Slew and antenna violations still block signoff.** Physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
 
 ## The idea
 
@@ -78,7 +78,9 @@ The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simula
 
 ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CHECKS.md) at 11,698 flip-flops. The [clock-tree checkpoint](pnr/README.md) retained the mapped connectivity after buffer insertion. The same comparison passed after routing and filler insertion. A [direct comparison](docs/NETLIST_CHECKS.md#direct-routed-comparison) matched the first routed layout to the elaborated RTL. It assumes ideal digital cells and the recorded toolchain.
 
-The [extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. Magic and KLayout reported zero design-rule errors and zero XOR differences. Netgen reported a layout-versus-schematic match. The router reported zero antenna errors. The combined signoff check failed.
+The [first extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. Magic and KLayout reported zero design-rule errors and zero XOR differences. Netgen reported a layout-versus-schematic match. The router reported zero antenna errors. The combined signoff check failed.
+
+The [second layout](pnr/REPAIR.md) passed setup and hold across nine extracted corners with minimum margins of 0.865 ns and 0.041 ns. Capacitance and fanout passed. The slowest corner had 245 transition violations across 68 nets. One antenna violation remained. Direct RTL equivalence and logical isolation checks passed.
 
 A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 

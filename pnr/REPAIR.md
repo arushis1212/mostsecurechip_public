@@ -63,3 +63,43 @@ The comparator treats the verified HD library delay cells as buffers
 only for logical connectivity. For A2111OI and O2111AI it accepts exchange
 of B1, C1 and D1. Those three inputs are symmetric in the library equations.
 Exchanging a B input with an A input is a failing control.
+
+## Extracted results for line_repair
+
+The [post-route report](../evidence/audit/line_repair.json) shows positive
+setup and hold slack across all nine corners at the original 25 ns period.
+The smallest hold margin is 0.041 ns. Every corner passed fanout and
+capacitance, with zero filtered annotation gaps. **Signoff failed.**
+The router reported no detailed routing errors, but one antenna violation
+remained on met1 at net13275. Slow transitions also remained at the three
+slow process corners.
+
+| RC at 100 °C and 1.60 V | Worst setup slack (ns) | Slew violations |
+|---|---:|---:|
+| Minimum | 1.762 | 8 |
+| Nominal | 1.310 | 95 |
+| Maximum | 0.865 | 245 |
+
+The [direct comparison](../evidence/audit/line_repair_cec.json) and
+[isolation checks](../evidence/audit/line_repair_isolation.json) passed
+on the same netlist. These checks use ideal digital cells.
+
+## Incremental repair of 68 nets
+
+At maximum RC the 245 failing pins map to 68 nets. The worst transition
+is 0.896 ns against the 0.75 ns limit. Starting from the post-antenna
+database before filler insertion, the next trial upsizes 64 drivers,
+buffers four more and divides the met1 segment. Its three diodes stay
+with the input of register _097427_. Run the following from pnr/core
+on the exact saved checkpoint. Use an empty build/eco4 directory.
+
+    mkdir -p build/eco4
+    python3 ../slew_repair.py > build/eco4/change.tcl
+    openroad -exit -threads 1 -no_init -no_splash build/eco4/change.tcl
+    python3 ../compare.py build/qed_top.nl.v build/eco4/qed_top.nl.v
+
+Use the generated odb, def and nl for the initial state of a new
+slew_repair run, with the original json_h and vh and the post-antenna
+sdc. Start at OpenROAD.DetailedRouting with two threads and retain the
+same DIE_AREA override. Repeat extraction, both comparisons and physical
+checks. The earlier layout's results apply only to its recorded hashes.
