@@ -1,0 +1,15 @@
+# Gate copy B's alarm with delayed RNG failure. Delayed RNG failure is too late.
+--pycode-begin--
+from pathlib import Path
+s = Path("../top_response.sby").read_text()
+for line in s[s.index("[options]"):].splitlines():
+    if line.startswith("yices:"):
+        continue
+    if line.startswith("mode bmc"):
+        output("expect fail")
+    if line.startswith("read_verilog"):
+        output('exec -expect-return 0 -- sed "s/[.]alarm_i   (al_b)/.alarm_i   (al_b ? rf_b : al_b)/" qed_top.sv > mutated.sv')
+        output("exec -expect-return 1 -- cmp -s qed_top.sv mutated.sv")
+        line = line.replace("qed_top.sv", "mutated.sv")
+    output(line.removeprefix("bitwuzla: ").replace("../rtl/", "../../rtl/"))
+--pycode-end--

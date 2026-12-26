@@ -1,0 +1,64 @@
+# QED-1 system response. Three edges from an asserted fail_o in the RNG.
+# No assumed starting state. Internal synchronized resets must stay released.
+[tasks]
+bitwuzla
+yices
+
+[options]
+mode bmc
+depth 4
+smtc response.smtc
+
+[engines]
+bitwuzla: smtbmc bitwuzla -- --noinit
+yices: smtbmc yices -- --noinit
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv ascon_lin.sv ascon_dom.sv qed_ctl.sv qed_dp.sv qed_copy.sv qed_merge.sv spi_frame.sv rng_src.sv rng_health.sv rng_cond.sv rng_trivium.sv rng_top.sv qed_top.sv
+hierarchy -check -top qed_top
+proc
+setattr -mod -unset keep_hierarchy *
+flatten
+prep -top qed_top
+memory_map
+opt -full
+check -assert
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/ascon_lin.sv
+../rtl/ascon_dom.sv
+../rtl/qed_ctl.sv
+../rtl/qed_dp.sv
+../rtl/qed_copy.sv
+../rtl/qed_merge.sv
+../rtl/spi_frame.sv
+../rtl/rng_src.sv
+../rtl/rng_health.sv
+../rtl/rng_cond.sv
+../rtl/rng_trivium.sv
+../rtl/rng_top.sv
+../rtl/qed_top.sv
+
+[file response.smtc]
+--pycode-begin--
+def trigger(age, net):
+    stable = " ".join(f"[-{i}:{r}]" if i else f"[{r}]"
+                      for r in ("rs", "ra", "rb") for i in range(age+1))
+    return f"(and {stable} [-{age}:{net}])"
+
+alert = "(and [al_a] [al_b] [al_s] [alert_p_o] (not [alert_n_o]) (not [we]) (= [tl] (_ bv0 64)))"
+dead = "(and [ad] [bd] (= [ast] #xf00f) (= [bst] #xf00f) (not [fok]) (= [pl] (_ bv0 512)) (= [u_spi.tx] (concat #xf00f (_ bv0 512))) (= [u_spi.crc_rx] #xffffffff) (= [u_spi.crc_tx] #xffffffff))"
+for i in range(1, 4):
+    output(f"always {i}")
+    output(f"assert (=> {trigger(i,'rf')} (and [ad] (= [ast] #xf00f)))")
+    if i >= 2:
+        output(f"assert (=> {trigger(i,'rf')} {alert})")
+    if i >= 3:
+        output(f"assert (=> {trigger(i,'rf')} {dead})")
+    for source in ("u_m.fail", "ad", "bd"):
+        output(f"assert (=> {trigger(i,source)} {alert})")
+        if i >= 2:
+            output(f"assert (=> {trigger(i,source)} {dead})")
+--pycode-end--

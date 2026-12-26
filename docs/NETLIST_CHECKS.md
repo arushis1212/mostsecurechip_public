@@ -112,3 +112,20 @@ This does not check the RTL front end, optimizations before the generic
 snapshot or Verilog serialization for physical design. The [physical
 comparison](../pnr/README.md) starts with that serialized input. A full
 RTL-to-routed proof remains open.
+
+## Elaborated RTL through physical input
+
+    python3 scripts/audit/elaboration.py build/ro
+
+This [second comparison](../evidence/audit/elaboration.json) covers the
+optimizations and serialization skipped by the first. It reads the
+elaborated RTL snapshot, removes unused logic, lowers memories and operators
+and matches all 11,698 register bits by signal name and index to the
+re-read scalar Verilog. It requires an exact one-to-one correspondence
+and matching clock edge, asynchronous control polarity and reset values.
+The same oscillator cuts and failure control apply. All 23,228 undefined
+multiplexer inputs on the reference side vary independently. ABC must
+return an explicit equivalence result across the registered boundary.
+
+The elaboration, cell functions and verification tools remain trusted.
+The scalar input hash links this result to the physical comparison.

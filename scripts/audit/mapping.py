@@ -10,14 +10,14 @@ import tempfile
 from netlist import require
 
 
-def cut(folder, source):
+def cut(folder, source, aliases=None, free=4):
     top = json.loads((folder / (source + ".json")).read_bytes())["modules"]["qed_top"]
     cells = top["cells"]
     flops, rings = {}, {}
     for name, cell in list(cells.items()):
         k, pins = cell["type"], cell["connections"]
         if "Q" in pins:
-            if source == "generic":
+            if source in ("generic", "pre"):
                 require(k in ("$_DFF_PN0_", "$_DFF_PN1_"), f"unknown flop {k}")
                 preset = k == "$_DFF_PN1_"
                 clk, rst = pins["C"], pins["R"]
@@ -26,7 +26,8 @@ def cut(folder, source):
                         f"unknown mapped flop {k}")
                 preset = k.endswith("dfstp_1")
                 clk, rst = pins["CLK"], pins["SET_B" if preset else "RESET_B"]
-            flops[name] = preset, pins["Q"], pins["D"], clk, rst
+            label = aliases[name] if aliases is not None else name
+            flops[label] = preset, pins["Q"], pins["D"], clk, rst
         elif name.endswith(".u_ro.u_nand"):
             require(k == "sky130_fd_sc_hd__nand2_1", f"wrong ring cell {name}")
             rings[name] = pins["Y"], pins["A"], pins["B"]
@@ -44,13 +45,12 @@ def cut(folder, source):
             if j == 0:
                 require(len(set(bitlist)) == len(bitlist), "aliased inputs")
             ports["cec_" + label] = dict(direction="input" if j == 0 else "output", bits=bitlist)
-    # Four out-of-range SPI mux arms have undefined generic data.
-    # Give each an independent free input and keep all four ports on both sides.
+    # Give each undefined arm an independent free input on both sides.
     unknowns = [(bits, i) for cell in cells.values() for bits in cell["connections"].values()
                 for i, bit in enumerate(bits) if bit == "x"]
-    require(len(unknowns) == (4 if source == "generic" else 0), "unexpected undefined bits")
+    require(len(unknowns) == (free if source in ("generic", "pre") else 0), "unexpected undefined bits")
     fresh = 1 + max(b for net in top["netnames"].values() for b in net["bits"] if isinstance(b, int))
-    ports["cec_unknown"] = dict(direction="input", bits=list(range(fresh, fresh+4)))
+    ports["cec_unknown"] = dict(direction="input", bits=list(range(fresh, fresh+free)))
     for j, (bits, i) in enumerate(unknowns):
         bits[i] = fresh + j
     # Give both designs the same ordered boundary. Yosys reconstructs internal nets.
@@ -70,18 +70,18 @@ def encode(work, view, netlist):
     require(proc.returncode == 0, proc.stdout[-1200:])
 
 
-def boundary(path):
+def boundary(path, free):
     data = path.read_bytes()
     header = data.split(b"\n", 1)[0].split()
-    require(header[0] == b"aig" and header[2:5] == [b"11715", b"0", b"35116"],
+    require(header[0] == b"aig" and header[2:5] == [str(11711 + free).encode(), b"0", b"35116"],
             "unexpected AIG boundary")
     names = data[data.index(b"i0 clk\n"):].split(b"\nc\n")[0].splitlines()
-    require(len(names) == 11715 + 35116, "incomplete AIG symbols")
+    require(len(names) == 11711 + free + 35116, "incomplete AIG symbols")
     return names
 
 
-def compare(work, other):
-    require(boundary(work / "generic.aig") == boundary(work / (other + ".aig")),
+def compare(work, other, free=4):
+    require(boundary(work / "generic.aig", free) == boundary(work / (other + ".aig"), free),
             "AIG port order differs")
     proc = subprocess.run(["yosys-abc", "-c", f"&cec -T 120 generic.aig {other}.aig"],
                           cwd=work, text=True, stdout=subprocess.PIPE,

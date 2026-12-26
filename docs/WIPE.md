@@ -42,3 +42,25 @@ This response starts at the shared alarm input. It does not bound how long
 it takes to detect a physical event. The proof does not retract data that
 left the interface earlier. It does not assert that arbitrary internal
 storage, such as a previously received public salt, is erased.
+
+## From detection to both copies
+
+    python3 scripts/regress.py -j 2 top_response
+
+The full digital top with the simulated RNG was checked over three clock
+edges, from arbitrary initial state with all three synchronized resets
+released throughout. The trigger is an asserted signal at the sampling edge.
+The proof does not bound the time from a physical disturbance to detection.
+
+| Trigger | First edge | Second edge | Third edge |
+|---|---|---|---|
+| RNG failure output | A is DEAD | All alarms asserted, complementary alerts active, merger write disabled and lane zero | Both copies DEAD, SPI payloads and CRCs cleared, frame invalid |
+| Merger failure signal or either copy already DEAD | All alarms asserted, complementary alerts active, merger write disabled and lane zero | Both copies DEAD and SPI storage cleared as above | Same response retained |
+
+The separate SPI rule applies as soon as its alarm is asserted. Combining
+these results with the copy check gives a bound of six edges from sampled
+RNG failure to the mask-only gadget state in both copies. A is triggered
+directly. B receives its alarm after two edges, then has four edges to
+complete its wipe. A sampled merger failure takes at most five edges by
+the same reasoning. These are composed bounds. They require continuing
+clock edges, working storage and no intervening reset.
