@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **In development.** QED-1 has passed RTL simulation, formal checks of fourteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. **The second layout passed setup and hold at 40 MHz. Slew and antenna violations still block signoff.** Physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
+> **In development.** QED-1 has passed RTL simulation, formal checks of fourteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. **The third routed core passed extracted timing at 40 MHz, electrical limits and antenna checks.** Physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
 
 ## The idea
 
@@ -81,6 +81,8 @@ ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CH
 The [first extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. Magic and KLayout reported zero design-rule errors and zero XOR differences. Netgen reported a layout-versus-schematic match. The router reported zero antenna errors. The combined signoff check failed.
 
 The [second layout](pnr/REPAIR.md) passed setup and hold across nine extracted corners with minimum margins of 0.865 ns and 0.041 ns. Capacitance and fanout passed. The slowest corner had 245 transition violations across 68 nets. One antenna violation remained. Direct RTL equivalence, logical isolation, geometry and schematic comparison checks passed.
+
+The [third layout](pnr/REPAIR.md#third-layout-with-incremental-changes) passed setup, hold, slew, capacitance and fanout across the nine checked corners. Its minimum setup and hold margins were 0.865 ns and 0.044 ns. Routing and antenna checks, direct equivalence and logical isolation passed. See the [timing assumptions](pnr/README.md#verifying-timing-inputs).
 
 A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 

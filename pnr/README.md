@@ -168,3 +168,23 @@ establish a power integrity guarantee.
 
 See the [second layout experiment](REPAIR.md) for the clock and data buffer
 changes and their separate slow and fast estimates.
+
+## Verifying timing inputs
+
+The three layout runs share the [reviewed constraints](reviewed.sdc).
+The checker requires the exact constraint commands in all nine resolved
+SDC files, ignoring comment lines. This includes the 25 ns clock, 5 ns
+input and output delays, 0.25 ns clock uncertainty, 5% timing derates and
+0.75 ns maximum transition. The board must meet the interface assumptions.
+
+The checker also verifies the extraction file read by each STA job against
+the run state. The combined gate compares all three SPEF hashes to the
+final files. Keep the STA and extraction directories alongside final/.
+The raw timing reports list 663 unannotated outputs per corner on the
+third layout. Inspection of the unpowered netlist found 387 open pins and
+276 outputs without sinks. An exclusion that reaches any input pin or
+external output fails the check. The checker trusts the reports and does
+not independently extract resistance or capacitance from the GDS.
+
+The eight oscillator loops are intentional. Static timing cannot establish
+their entropy, immunity to interference, or metastability behavior.

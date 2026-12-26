@@ -162,6 +162,18 @@
     ],
     "physical_sha256": "5c46b919c4fad254ecf042e3c22fd887cfdae74fac2cf2737004594530dc794d"
   },
+  "timing_inputs": {
+    "sdc_commands_sha256": "851c1809a4232770deb031bf7f67e4f5f6b1cc581b944fcee105dfc7059efb7c",
+    "spef_sha256": {
+      "max": "a9c578f22209653674a9a2422d87f75f126e5c0548551c46179792c8537671b9",
+      "min": "750c7783e6351780e5058d43c4a2f11f9a5efde7ec798a97b3aa7f3c305cea76",
+      "nom": "5d8d905940f375723e9e0aef90b4f903c57cc152b813a5c3f57c6578c9291fd4"
+    },
+    "unannotated_per_corner": {
+      "open_pins": 387,
+      "no_loads": 276
+    }
+  },
   "layout_hashes": {
     "gds/qed_top.gds": "ad5698c96027d1cffc31dedf24f3a1dfb35d46cb5e31b99e49a0912909c2c653",
     "mag_gds/qed_top.magic.gds": "ad5698c96027d1cffc31dedf24f3a1dfb35d46cb5e31b99e49a0912909c2c653",

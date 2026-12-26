@@ -8,6 +8,7 @@ from pathlib import Path
 import check_layout
 import compare
 import reset_tree
+import timing_inputs
 
 
 def digest(path):
@@ -54,7 +55,11 @@ def audit(mapping, final, evidence, cec=None):
     resets = reset_tree.audit(netlist)
     compare.check(layout["sha256"][netlist.name] == connectivity["physical_sha256"]
                   == resets["physical_sha256"], "different layout inputs")
-    return dict(layout=layout, connectivity=connectivity, reset=resets)
+    timing = timing_inputs.audit(final.parent, netlist)
+    for rc, expected in timing["spef_sha256"].items():
+        compare.check(digest(final / "spef" / rc / f"qed_top.{rc}.spef") == expected,
+                      f"final SPEF mismatch at {rc}")
+    return dict(layout=layout, connectivity=connectivity, reset=resets, timing_inputs=timing)
 
 
 if __name__ == "__main__":

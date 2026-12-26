@@ -107,3 +107,20 @@ slew_repair run, with the original json_h and vh and the post-antenna
 sdc. Start at OpenROAD.DetailedRouting with two threads and retain the
 same DIE_AREA override. Repeat extraction, both comparisons and physical
 checks. The earlier layout's results apply only to its recorded hashes.
+
+## Third layout with incremental changes
+
+The [extracted result](../evidence/audit/slew_repair.json) passes the nine
+configured corners. At the original 40 MHz target the minimum setup slack
+is 0.865 ns and the minimum hold slack is 0.044 ns. No slew, capacitance,
+fanout, detailed routing or antenna violation was reported. The [direct
+comparison](../evidence/audit/slew_repair_cec.json) and [structural
+checks](../evidence/audit/slew_repair_isolation.json) refer to the same
+post-filler netlist. This is core-level evidence. The flow does not include
+a pad ring, package or physical supply and clock monitors.
+
+The router inserted one additional diode during the incremental run.
+OpenROAD warned of unsupported LEF58 enclosure syntax. The flow also skips
+the optional wire-length threshold check because no limit is configured.
+The IR estimate lacks package supply locations. Treat the results as checks
+under the recorded tool and library assumptions.

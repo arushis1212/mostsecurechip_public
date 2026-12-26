@@ -1,0 +1,14 @@
+{
+  "scope": "elaborated RTL through routed netlist, oscillator NAND outputs free",
+  "flops": 11698,
+  "free_undefined_bits": 23228,
+  "rings": 8,
+  "result": "equivalent",
+  "control": "clock on data input rejected",
+  "sha256": {
+    "elaborated.json": "02d5ec6a92a8c2603083430320007cc3cb19d8e9192656c3229c58b404ea3f5c",
+    "tt.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
+    "qed_top.nl.v": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+    "routed": "ccbb18f9fdb720cb3fa0f49ac3f40e4524f8226eadb1f56aacc8c95c8e1dfbb3"
+  }
+}

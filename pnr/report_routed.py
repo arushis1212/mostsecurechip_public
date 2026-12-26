@@ -8,6 +8,7 @@ from pathlib import Path
 import check_layout
 import compare
 import reset_tree
+import timing_inputs
 
 
 def add_layout(record, final):
@@ -63,7 +64,8 @@ def report(mapped, run):
     return dict(scope="routed, extracted timing and digital connectivity only",
                 mapped_sha256=sha256(mapped.read_bytes()).hexdigest(),
                 routing=routing, timing=corners, failing_checks=failures,
-                ring_lengths=loops, comparison=result, reset=resets)
+                ring_lengths=loops, comparison=result, reset=resets,
+                timing_inputs=timing_inputs.audit(run, nl))
 
 
 if __name__ == "__main__":
