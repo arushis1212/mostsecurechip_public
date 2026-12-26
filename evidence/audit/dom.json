@@ -1,0 +1,14 @@
+{
+  "scope": "mapped pre-layout, no entropy or temporal claim",
+  "mask_connections": 640,
+  "cross_product_registers": 1280,
+  "linear_maps": 4,
+  "linear_rank": 320,
+  "rank_four_checks": 1280,
+  "controls": [
+    "duplicate mask",
+    "crossed register",
+    "duplicate row",
+    "identity"
+  ]
+}

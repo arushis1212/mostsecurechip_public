@@ -44,3 +44,21 @@ equivalence, security register and isolation checks after physical
 optimization, reviewed clock and reset constraints, analog and board-level
 verification and independent review. These layouts lack production pads,
 a package, supply monitoring and a verified entropy source.
+
+## Checking the netlist after clock-tree synthesis
+
+    python3 -m unittest discover -s pnr
+    python3 pnr/compare.py pnr/core/build/qed_top.nl.v pnr/core/runs/<run>/<step>/qed_top.nl.v
+
+The [clock-tree checkpoint](../evidence/audit/cts.json) matches the scalar
+input netlist at all 68,530 logic and storage cells and all six output pins.
+The comparison traces through ordinary buffers, clock buffers and delay
+buffers, resolves tie values and compares named drivers on every remaining
+cell. It accepts equivalent drive strengths, clock and ordinary inverters,
+and input permutations on symmetric gates. It ignores unconnected physical
+cells, diode loads and dummy clock loads. Data, clock and asynchronous reset
+substitutions must each fail. This assumes the specified cell functions and
+ideal digital signals. It does not check electrical effects or path delay.
+
+Repeat on the final unpowered netlist under final/nl. The intermediate
+result cannot establish what subsequent timing repair and routing preserve.

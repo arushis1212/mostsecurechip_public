@@ -1,0 +1,15 @@
+# Planted bug: fail to refresh the low half on a capture cycle.
+--pycode-begin--
+from pathlib import Path
+s = Path("../mask_schedule.sby").read_text()
+for line in s[s.index("[options]"):].splitlines():
+    if line.startswith(("yc:", "inverted:")):
+        continue
+    if line.startswith("mode bmc"):
+        output("expect fail")
+    if line.startswith("read_verilog"):
+        output('exec -expect-return 0 -- sed "s/zlo <= z_i;/zlo <= zhi;/" ascon_dom.sv > mutated.sv')
+        output("exec -expect-return 1 -- cmp -s ascon_dom.sv mutated.sv")
+        line = line.replace("ascon_dom.sv", "mutated.sv")
+    output(line.removeprefix("bw: ").replace("../rtl/", "../../rtl/"))
+--pycode-end--

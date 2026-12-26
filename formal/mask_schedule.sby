@@ -1,0 +1,44 @@
+# S2 temporal part. Any one transition from arbitrary state. The two
+# halves are consumed before update. This checks provenance, not entropy.
+[tasks]
+inv0 bw
+inv1 bw inverted
+yices0 yc
+yices1 yc inverted
+
+[options]
+mode bmc
+depth 2
+smtc mask.smtc
+
+[engines]
+bw: smtbmc bitwuzla -- --noinit
+yc: smtbmc yices -- --noinit
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv ascon_lin.sv ascon_dom.sv qed_ctl.sv qed_dp.sv qed_copy.sv
+inverted: chparam -set INV 1 qed_copy
+hierarchy -check -top qed_copy
+proc
+setattr -mod -unset keep_hierarchy *
+flatten
+prep -top qed_copy
+memory_map
+opt -full
+check -assert
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/ascon_lin.sv
+../rtl/ascon_dom.sv
+../rtl/qed_ctl.sv
+../rtl/qed_dp.sv
+../rtl/qed_copy.sv
+
+[file mask.smtc]
+always 1
+assert (=> (and [rst_n] [-1:rst_n] (not [dead_o]) [dom_en]) (not [-1:dom_en]))
+assert (=> (and [rst_n] [-1:rst_n]) (= [u_dp.u_ascon.zlo] (ite [-1:dom_en] [-1:z_i] [-1:u_dp.u_ascon.zlo])))
+assert (=> (and [rst_n] [-1:rst_n]) (= [u_dp.u_ascon.zhi] (ite [-1:dom_en] [-1:u_dp.u_ascon.zhi] [-1:z_i])))
+assert (= [u_dp.u_ascon.zbuf] (concat [u_dp.u_ascon.zhi] [u_dp.u_ascon.zlo]))

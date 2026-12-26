@@ -62,3 +62,53 @@ payload determines the transmitted CRC. Both the actual mapped byte order
 and the RTL one-step recurrence are checked. Negative controls cover a
 fixed mask, incorrect byte order and a changed polynomial tap. Byte rotation
 is checked separately because rank alone can accept other permutations.
+
+## Masking checks
+
+    python3 scripts/audit/dom.py build/ro
+    python3 scripts/audit/cones.py build/ro
+    python3 scripts/regress.py mask_schedule
+
+The [mapped checks](../evidence/audit/dom.json) give the same results with
+both sources. Each of 640 mask inputs connects to its own expected buffer
+bit. Each registered cross product reaches state registers in its own share
+only, apart from self-feedback. Tracing the mapped XOR and XNOR gates yields
+four identical binary matrices of rank 320. All 1,280 specified sets of four
+rows and unit vectors have rank four. Controls duplicate a mask, add a
+cross-share load, duplicate a row and replace a matrix by the identity.
+
+The one-step RTL proof checks the buffer update equations and excludes
+back-to-back captures when the current copy is live and reset stays
+deasserted. DEAD deliberately captures repeatedly during wipe. The low
+half starts at reset values before its first update. This proof does not
+establish fresh independent randomness, or prove the entire S2 condition.
+
+The [cone screen](../evidence/audit/cones.json) labels 4,416 register outputs
+per copy including the shared payload. It traces back from each combinational
+cell in that copy to the first registers. It rejects unclassified cones,
+including controls with matching payload or state indices across shares.
+It leaves 254 paths in A and 318 in B for review where payload and other
+data mix. Counts refer to gate outputs, so one cone can occur many times.
+The screen excludes shared logic outside the copies and ignores unlabeled
+sources. S1, the multi-round argument and physical leakage remain open.
+
+## Technology mapping
+
+    scripts/synth.sh build/ro --ro
+    python3 scripts/audit/mapping.py build/ro
+
+The [mapping comparison](../evidence/audit/mapping.json) starts after generic
+logic optimization. It matches 11,698 storage cells by instance name, checks
+reset polarity and value and makes every stored bit an independent input.
+It cuts each oscillator at its enable NAND output and compares both NAND
+inputs. Four undefined bits in the generic SPI multiplexers are independent
+free inputs as well. Yosys reads the Liberty functions. ABC compares the
+two resulting combinational networks, including the next data, clock and
+asynchronous control of every register and all output pins. The script checks
+the order of every boundary bit before accepting an explicit equivalence
+result. A control connects the clock to one data input and must fail.
+
+This does not check the RTL front end, optimizations before the generic
+snapshot or Verilog serialization for physical design. The [physical
+comparison](../pnr/README.md) starts with that serialized input. A full
+RTL-to-routed proof remains open.

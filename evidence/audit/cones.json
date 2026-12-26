@@ -1,0 +1,21 @@
+{
+  "scope": "pre-layout copy logic only, mixed public paths need review",
+  "counts": {
+    "a": {
+      "disjoint payload indices": 223,
+      "mixed public path, review required": 254,
+      "no labeled data": 1726,
+      "one cross product": 1920,
+      "one share domain": 15203,
+      "paired output": 192
+    },
+    "b": {
+      "disjoint payload indices": 223,
+      "mixed public path, review required": 318,
+      "no labeled data": 2396,
+      "one cross product": 1920,
+      "one share domain": 19747,
+      "paired output": 256
+    }
+  }
+}

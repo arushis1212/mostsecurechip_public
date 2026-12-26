@@ -1,0 +1,13 @@
+{
+  "scope": "generic cells to mapped cells, oscillator NAND outputs free",
+  "flops": 11698,
+  "rings": 8,
+  "result": "equivalent",
+  "control": "clock on data input rejected",
+  "sha256": {
+    "generic.json": "547e6685ef286faffcce6c638ec3617c412de89079309eb46bcbef2084b945a0",
+    "topflat.json": "c7d64c92f8c6aaec3c680d9e8ffb038f3b640daa80cab43ab351b5c69e5e459e",
+    "tt.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
+    "qed_top.nl.v": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff"
+  }
+}

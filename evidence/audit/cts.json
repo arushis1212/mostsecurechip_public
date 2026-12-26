@@ -1,0 +1,12 @@
+{
+  "logic_and_storage": 68530,
+  "outputs": 6,
+  "flops": 11698,
+  "controls": [
+    "D",
+    "CLK",
+    "RESET_B"
+  ],
+  "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+  "physical_sha256": "a5dfd51b5802343776bcb5bfbb56ef2745cf6a8a12cbdb1d8a4b7b6b051749b8"
+}

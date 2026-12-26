@@ -32,6 +32,7 @@ opt -nodffe -nosdff
 memory
 techmap
 opt -nodffe -nosdff
+design -save generic
 dfflibmap -liberty tt.lib
 abc -liberty tt.lib -D 20000
 opt_clean
@@ -49,7 +50,13 @@ hilomap -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
 insbuf -buf sky130_fd_sc_hd__buf_2 A X
 check -assert
 write_verilog -noattr -noexpr -nodec -nohex qed_top.nl.v
+design -load generic
+setattr -mod -unset keep_hierarchy *
+flatten
+opt_clean
+check -assert
+write_json generic.json
 YS
-mv version.txt stat.txt synth.log elaborated.json topflat.json tt.lib qed_top.nl.v ..
+mv version.txt stat.txt synth.log generic.json elaborated.json topflat.json tt.lib qed_top.nl.v ..
 cd ..
 echo "Mapped qed_top in $PWD"
