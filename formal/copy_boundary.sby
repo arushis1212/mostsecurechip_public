@@ -1,0 +1,56 @@
+# Command composition lemma for T11. The live copy has no residual working
+# key, permutation state or output shares at a new command boundary.
+[tasks]
+inv0 bw
+inv1 bw inverted
+yices0 yc
+yices1 yc inverted
+
+[options]
+mode prove
+depth 3
+smtc boundary.smtc
+
+[engines]
+bw: smtbmc bitwuzla
+yc: smtbmc yices
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv ascon_lin.sv ascon_dom.sv qed_ctl.sv qed_dp.sv qed_copy.sv
+inverted: chparam -set INV 1 qed_copy
+hierarchy -check -top qed_copy
+proc
+setattr -mod -unset keep_hierarchy *
+flatten
+prep -top qed_copy
+memory_map
+opt -full
+check -assert
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/ascon_lin.sv
+../rtl/ascon_dom.sv
+../rtl/qed_ctl.sv
+../rtl/qed_dp.sv
+../rtl/qed_copy.sv
+
+[file boundary.smtc]
+initial
+assume (not [rst_n])
+always
+assert (=> (not [dead_o]) (and (bvule [u_ctl.c] #b10) (bvule [u_ctl.p] #b10011) (bvule [u_ctl.s] #b11000)))
+assert (=> (and (not [dead_o]) (not [u_ctl.busy])) (and (= [u_ctl.c] #b00) (= [u_ctl.p] #b00000) (= [u_ctl.s] #b00000) (= [u_ctl.cmd] #x0000)))
+--pycode-begin--
+# The checks during the cleanup tail strengthen the induction hypothesis.
+# Each call clears the state. The last call also clears W and both outputs.
+for reg, width, first_clean in (("u_ascon.s0", 320, 2), ("u_ascon.s1", 320, 3),
+                                ("w0", 256, 9), ("w1", 256, 10),
+                                ("o0", 64, 9), ("o1", 64, 9)):
+    tail = f"(and (= [u_ctl.p] #b10011) (bvuge [u_ctl.s] (_ bv{first_clean} 5)))"
+    if not reg.startswith("u_ascon"):
+        tail = f"(and (= [u_ctl.c] #b10) {tail})"
+    when = f"(and (not [dead_o]) (or (not [u_ctl.busy]) {tail}))"
+    output(f"assert (=> {when} (= [u_dp.{reg}] (_ bv0 {width})))")
+--pycode-end--

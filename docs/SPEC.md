@@ -63,7 +63,7 @@ Budgets: 256 ATTEST per epoch, 4096 DERIVE per provisioning, last epoch 65535.
 
 `F(label, K, X) = Ascon-CXOF128(M = K[32 bytes] || X[64 bytes], Z = label[7 bytes], L = 256 bits)`, per NIST SP 800-232.
 
-Publish it as "a NIST SP 800-232 primitive in a custom keyed mode, not a NIST-approved MAC or KDF, 128-bit security level".
+The primitive follows NIST SP 800-232. The custom keyed mode is outside that approval. Its security level is a design target.
 
 19 permutations of 12 rounds. Blocks are XORed into state word x0:
 
@@ -354,6 +354,7 @@ KILL therefore also raises the alert: alert means DEAD.
 - **WAIT:** shift on each SCK rise; the count saturates at 689. On CSn rise with started and count>0: frame_ok = (count==688 && crc_rx==0), pulse go_o for one cycle, clear the timer, set the transmit buffer to {ST_DEAD, zeros}, go to BUSY. A count of 0 is ignored.
 - **BUSY:** the timer counts 0..1535, then RESP. tx_we_i writes a lane and the status. alarm_i forces the buffer to {ST_DEAD, zeros} and overrides writes.
 - **RESP:** miso shows buffer bits 0-527, then the CRC, then 0. Advance on SCK fall. CSn rise with started clears the buffer to {ST_DEAD, zeros} and returns to WAIT.
+- In all states alarm_i takes priority. While asserted, an active response selects the corresponding bit of the fixed DEAD frame (status F00F, zero data, CRC AA20943D). The next edge clears the RX payload and frame validity, restores the default TX buffer and resets both CRCs. The busy timer and bit counter retain their normal schedule.
 - rx_clr_i zeroes the payload register only. miso_o is 0 outside RESP.
 
 The default content is DEAD, so OK must be written positively.
@@ -398,6 +399,8 @@ Ports are the pins in section 5. Instances: `u_rs`, `u_ra`, `u_rb` (reset for sh
 | RNG health failure or stuck masks | Both copies DEAD |
 | DEAD | Wipe held; every command answers DEAD; only reset leaves it |
 | Reset | EMPTY; no keys, PCR or counters survive |
+
+**Late alarm:** a response already in progress may contain a prefix sent before detection. The host must discard it. Check both alert pins independently of the CRC.
 
 **Wipe timing after `alarm_i` rises:** edge 1: lc = DEAD. Edge 2: all share-0 registers, PCR and outputs are zero. Edge 3: all share-1 registers are zero. Edge 4: gadget registers hold only mask bits.
 
@@ -455,7 +458,7 @@ Each needs its assumptions, tool, netlist hash, reachability check and at least 
 - **S4:** the linear layer has rank 320.
 - **S5:** for every gadget g with operands a, b, the vectors {row_a, row_b, row_g, e_g} are independent.
 
-**Fault statement to publish:** "Any number of faults confined to one copy, or confined to the shared logic, cannot make the pins depend on keys beyond the outputs of F. They can corrupt or suppress a response, and each fault attempt reveals whether it was detected." The shared-logic part follows from T3, T4 and T9.
+**Unverified fault hypothesis for review only:** "Any number of faults confined to one copy, or confined to the shared logic, cannot make the pins depend on keys beyond the outputs of F. They can corrupt or suppress a response, and each fault attempt reveals whether it was detected." T3, T4 and T9 alone do not demonstrate this hypothesis for arbitrary physical faults.
 
 ---
 

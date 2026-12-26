@@ -1,0 +1,22 @@
+{
+  "meta": {"version": 3},
+  "DESIGN_NAME": "qed_top",
+  "VERILOG_FILES": ["dir::build/qed_top.nl.v"],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25,
+  "FP_CORE_UTIL": 40,
+  "PL_TARGET_DENSITY_PCT": 48,
+  "OPENROAD_THREADS": 3,
+  "STA_THREADS": 2,
+  "KLAYOUT_DRC_THREADS": 2,
+  "KLAYOUT_XOR_THREADS": 2,
+  "PL_RESIZER_SETUP_GATE_CLONING": false,
+  "PL_RESIZER_SETUP_BUFFER_REMOVAL": false,
+  "GRT_RESIZER_SETUP_GATE_CLONING": false,
+  "GRT_RESIZER_SETUP_BUFFER_REMOVAL": false,
+  "RSZ_DONT_TOUCH_RX": ".*u_rng.*g_ring.*u_ro.*g_inv.*",
+  "SETUP_VIOLATION_CORNERS": ["*"],
+  "HOLD_VIOLATION_CORNERS": ["*"],
+  "MAX_SLEW_VIOLATION_CORNERS": ["*"],
+  "MAX_CAP_VIOLATION_CORNERS": ["*"]
+}

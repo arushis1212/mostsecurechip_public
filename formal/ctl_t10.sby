@@ -1,20 +1,24 @@
 [tasks]
-inv0
-inv1
+inv0 primary normal
+inv1 primary inverted
+bitwuzla0 second normal
+bitwuzla1 second inverted
 reach
 
 [options]
-inv0: mode prove
-inv1: mode prove
+primary: mode prove
+second: mode prove
 reach: mode cover
 depth 4
 
 [engines]
-smtbmc yices
+primary: smtbmc yices
+second: smtbmc bitwuzla
+reach: smtbmc yices
 
 [script]
 read_verilog -sv qed_pkg.sv prims.sv qed_ctl.sv
-inv1: chparam -set INV 1 qed_ctl
+inverted: chparam -set INV 1 qed_ctl
 hierarchy -check -top qed_ctl
 proc
 expose qed_ctl/w:cmd qed_ctl/w:rok qed_ctl/w:busy

@@ -1,0 +1,17 @@
+# Planted error: leave a nonzero bit in a working register after reset.
+--pycode-begin--
+from pathlib import Path
+s = Path("../copy_boundary.sby").read_text()
+for line in s[s.index("[options]"):].splitlines():
+    if line.startswith(("yc:", "inverted:")):
+        continue
+    if line.startswith("mode prove"):
+        output("mode bmc")
+        output("expect fail")
+        continue
+    if line.startswith("read_verilog"):
+        output('exec -expect-return 0 -- sed "s/INV(INV)) u_sec_w0/INV(INV), .RST(256\'d1)) u_sec_w0/" qed_dp.sv > mutated.sv')
+        output("exec -expect-return 1 -- cmp -s qed_dp.sv mutated.sv")
+        line = line.replace("qed_dp.sv", "mutated.sv")
+    output(line.removeprefix("bw: ").replace("../rtl/", "../../rtl/"))
+--pycode-end--

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural checks on the default sky130 HD view produced by scripts/synth.sh."""
+"""Structural checks on the sky130 HD views produced by scripts/synth.sh."""
 import argparse
 from collections import defaultdict
 from hashlib import sha256
@@ -101,12 +101,17 @@ def check(top, expected, drivers, flops, owned):
     require(payload <= flops and payload == net("pl", 512), "invalid payload source")
     secret = data | payload
     alarms = set()
-    for c in "ab":
+    # Both controller alarms and the shared SPI alarm now participate in
+    # clearing. Only the three specific merger flop outputs may be cut.
+    for c in "abs":
         alarm = net("al_" + c, 1)
         require(alarm == net(f"u_m.u_sec_alarm_{c}.r", 1), "invalid alarm cut")
         alarms.update(alarm)
-    require(len(control) == 222 and len(alarms) == 2 and len(data) == 7680,
+    require(len(control) == 222 and len(alarms) == 3 and len(data) == 7680,
             "invalid data, control or alarm endpoints")
+    require(net("u_spi.alarm_i", 1) == net("al_s", 1), "wrong SPI alarm source")
+    for c in "ab":
+        require(net(f"u_{c}.alarm_i", 1) == net("al_" + c, 1), "wrong controller alarm source")
     require(not fanin(drivers, control, alarms) & secret, "T1 data reaches control")
     rng = owned["u_rng"]
     require(rng and net("z", 160) <= rng, "missing RNG")
@@ -188,16 +193,53 @@ def negative_controls(top, expected, drivers, flops, owned):
     return caught
 
 
-def audit(folder):
+def source_view(top, physical):
+    """Reject substitution of the deterministic LFSR for the physical source."""
+    src = "u_rng.u_src."
+    nets = top["netnames"]
+    cells = top["cells"]
+    lengths = (11, 13, 17, 19, 23, 29, 31, 37)
+    if not physical:
+        require(src + "ring" not in nets and len(nets[src + "l"]["bits"]) == 31,
+                "expected the LFSR model")
+        return "LFSR"
+    require(src + "l" not in nets, "deterministic model in physical design")
+    outputs = nets[src + "ring"]["bits"]
+    require(len(outputs) == 8, "wrong number of rings")
+    seen = set()
+    for i, size in enumerate(lengths):
+        base = src + f"g_ring[{i}]."
+        prefix = base + "u_ro."
+        nodes = nets[prefix + "node"]["bits"]
+        require(len(nodes) == len(set(nodes)) == size and not seen.intersection(nodes),
+                f"ring {i} missing or shorted")
+        seen.update(nodes)
+        nand = cells[prefix + "u_nand"]
+        require(nand["type"] == "sky130_fd_sc_hd__nand2_1" and
+                nand["connections"] == dict(A=nets["rs"]["bits"], B=[nodes[-1]], Y=[nodes[0]]),
+                f"ring {i} feedback")
+        for j in range(1, size):
+            inv = cells[prefix + f"g_inv[{j}].u_inv"]
+            require(inv["type"] == "sky130_fd_sc_hd__inv_2" and
+                    inv["connections"] == dict(A=[nodes[j-1]], Y=[nodes[j]]),
+                    f"ring {i} inverter {j}")
+        require(outputs[i] == nodes[-1] and nets[base + "u_sync.d"]["bits"] == [nodes[-1]],
+                f"ring {i} not connected to sampler")
+    return "QED_RO (8 rings, topology only)"
+
+
+def audit(folder, physical=False):
+
     def digest(name):
         return sha256((folder / name).read_bytes()).hexdigest()
 
     expected = inventory(json.loads((folder / "elaborated.json").read_bytes())["modules"]["qed_top"])
     modules = json.loads((folder / "topflat.json").read_bytes())["modules"]
+    view = source_view(modules["qed_top"], physical)
     args = (modules["qed_top"], expected, *graph(modules))
     counts = check(*args)
     caught = negative_controls(*args)
-    return dict(view="pre-layout sky130_fd_sc_hd, LFSR, SAMPLE_DIV=64",
+    return dict(view=f"pre-layout sky130_fd_sc_hd, {view}, SAMPLE_DIV=64",
                 yosys=(folder / "version.txt").read_text().split(" (git")[0].strip(),
                 sha256={f: digest(f) for f in ("elaborated.json", "topflat.json", "tt.lib")},
                 counts=counts, passed=["T1", "T4", "T6 structural", "T9", "T13"],
@@ -207,4 +249,6 @@ def audit(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, nargs="?", default=Path("build/synth"))
-    print(json.dumps(audit(parser.parse_args().folder), indent=2))
+    parser.add_argument("--ro", action="store_true", help="require eight ring oscillators")
+    args = parser.parse_args()
+    print(json.dumps(audit(args.folder, args.ro), indent=2))

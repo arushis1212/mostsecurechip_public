@@ -2,11 +2,11 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **In development.** QED-1 has passed RTL simulation, six formal checks and an initial set of pre-layout wiring checks. Layout, physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
+> **In development.** QED-1 has passed RTL simulation, formal checks of ten properties and an initial set of pre-layout wiring checks. Full layout signoff, physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
 
 ## The idea
 
-Most broken security chips failed in one of a few places: a firmware bug, a glitched "is this signature valid?" check, a reused nonce, or a forgotten debug port. QED-1 removes those places instead of guarding them.
+QED-1 uses fixed-function logic to limit the number of security decisions the chip makes. Its design goals are listed below.
 
 | Usual weak point | What QED-1 does |
 |---|---|
@@ -15,7 +15,7 @@ Most broken security chips failed in one of a few places: a firmware bug, a glit
 | Nonce or one-time-key reuse | Uses neither |
 | Timing leaks | Every command, legal or not, takes the same number of cycles |
 | Fault injection | Two separate copies compute everything; a result leaves only if both agree, and a mismatch wipes the keys |
-| Power analysis | Every secret is split into two random shares that meet only at the output |
+| Power analysis | Two-share masking with registered nonlinear operations. Leakage resistance remains unverified |
 | Debug and scan access | None exists |
 
 ```mermaid
@@ -41,7 +41,7 @@ It can measure boot state, attest it with symmetric tags, derive secrets bound t
 - **Sign with a public key.** Verifiers share a symmetric key with the device.
 - **Be patched.** A logic flaw is permanent.
 
-The full threat model, interface, module contracts and theorem list are in [docs/SPEC.md](docs/SPEC.md).
+Read the [threat assessment](docs/THREATS.md) for DRAM disturbance, supply faults and system assumptions. The [specification](docs/SPEC.md) contains the interface, module contracts and theorem targets.
 
 ## What has been checked
 
@@ -52,17 +52,23 @@ The full threat model, interface, module contracts and theorem list are in [docs
 | SPI busy interval from go until ready, unless reset | Exactly 1,536 cycles by induction |
 | Keyed commands require RNG readiness at acceptance | Proven by induction for both register polarities |
 | RNG health test | 20,138 simulated cycles covering the repetition and proportion cutoffs, invalid samples, startup and sticky failure |
-| Masked data path equals an unmasked reference, for all shares, masks, inputs and commands | Proven (k-induction, one solver) |
-| Lifecycle and use counters only move forward; an alarm kills the chip on the next cycle | Proven (k-induction, one solver) |
-| The merger releases a value only when both copies agree | Proven (k-induction, one solver) |
+| Masked data path equals an unmasked reference, for all shares, masks, inputs and commands | Proven (k-induction, two solvers) |
+| Lifecycle and use counters only move forward; an alarm kills the chip on the next cycle | Proven (k-induction, two solvers) |
+| The merger releases a value only when both copies agree | Proven (k-induction, two solvers) |
 | [Core wipe after alarm or RNG failure](docs/WIPE.md) | Four clock edges, arbitrary initial state, both polarities, two solvers |
-| Planted errors | Seven caught across six properties |
+| Shared buffer wipe | Late alarm overrides MISO immediately in RTL and clears both payload buffers and CRCs on the next edge |
+| Counter boundaries | Exact acceptance, refusal and updates checked at all 16-bit counter values for ATTEST, DERIVE and RATCHET in OPER |
+| RX checksum | One-step RTL recurrence and [single-position independence](docs/NETLIST_CHECKS.md) checked for valid provisioning |
+| Idle state between commands | Induction verifies that live idle copies have cleared both working-key, permutation and output shares |
+| Planted errors | All 14 formal negative controls caught |
 
-The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on a mapped sky130 design. They checked paths to the controllers, output pins and RNG, the inputs to both copies, and the survival of 7,907 security register bits. All five negative controls were detected.
+The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simulated-source and eight-oscillator sky130 mappings. They checked paths to the controllers, output pins and RNG, the inputs to both copies, and the survival of 7,907 security register bits. All five negative controls were detected.
 
-**Still open** are the masking and CRC checks, final netlist isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
+A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 
-The formal results apply to the RTL. The four-edge wipe check uses two solvers. The other properties use one solver each.
+**Still open** are the full masking checks, command composition, final netlist isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
+
+The formal results apply to the RTL. Each of the ten formal checks ran with two solvers. The counter boundary check starts from arbitrary values, so it does not need to run 65,535 consecutive epochs.
 
 ## Run it
 

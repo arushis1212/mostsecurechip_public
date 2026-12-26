@@ -1,0 +1,46 @@
+# Physical verification
+
+The probe is a separate test layout. It has one 11-stage oscillator, a
+two-flop sampler and two independently stored copies of the same bit. It
+contains no keys. It was routed with LibreLane 3.1.1 and the sky130A PDK at
+revision `18519922fbe66f4bb44388c662ab9bb1daa19f53`. The
+[probe metrics](../evidence/audit/ring_probe.json) and connectivity checks
+apply to that test structure only. Timing analysis cut the intentional
+combinational loop. It cannot predict entropy.
+
+## Reproduction
+
+Run at the repository root. Use OSS CAD Suite on PATH for mapping. The
+following commands assume a local installation of LibreLane with PDK_ROOT
+pointing to the directory containing sky130A. For a container mount the repo
+at /work and the PDK parent read-only at /pdk. The local verification used
+the arm64 image ghcr.io/librelane/librelane:3.1.1 with networking disabled.
+
+    librelane --manual-pdk --pdk-root "$PDK_ROOT" -p sky130A -j 3 pnr/probe/config.json
+    python3 pnr/check_layout.py --probe pnr/probe/runs/<run>/final
+
+For the full core, map the oscillator view separately to preserve independent
+registers and flatten only after mapping. The nominal Liberty file comes from
+the same PDK. The core entry point consumes the mapped netlist and elaborated
+module header. Leave the inputs in place throughout the run.
+
+    export SKY130_LIB="$PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
+    scripts/synth.sh pnr/core/build --ro
+    python3 scripts/audit/netlist.py pnr/core/build --ro
+    python3 scripts/audit/crc.py pnr/core/build
+    librelane --manual-pdk --pdk-root "$PDK_ROOT" -p sky130A -j 3 \
+      --from Checker.NetlistAssignStatements \
+      -e nl="$PWD/pnr/core/build/qed_top.nl.v" \
+      -e json_h="$PWD/pnr/core/build/elaborated.json" pnr/core/config.json
+    python3 pnr/check_layout.py pnr/core/runs/<run>/final
+
+OpenROAD must be able to buffer the shared reset. Protecting the enable NAND
+as well as the inverter chain blocked repair of that net. The current core
+configuration protects the inverter chain. The layout checker follows each
+NAND output through its expected inverter chain and back to the feedback pin.
+
+No core signoff is claimed. A successful run still requires post-route
+equivalence, security register and isolation checks after physical
+optimization, reviewed clock and reset constraints, analog and board-level
+verification and independent review. These layouts lack production pads,
+a package, supply monitoring and a verified entropy source.

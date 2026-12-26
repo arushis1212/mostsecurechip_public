@@ -1,0 +1,12 @@
+{
+  "meta": {"version": 3},
+  "DESIGN_NAME": "ring_probe",
+  "VERILOG_FILES": ["dir::../../rtl/prims.sv", "dir::../../rtl/prim_ro.sv", "dir::ring_probe.sv"],
+  "VERILOG_DEFINES": ["QED_RO"],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 100, 100],
+  "PL_TARGET_DENSITY_PCT": 40,
+  "RSZ_DONT_TOUCH_RX": ".*u_ring.*"
+}

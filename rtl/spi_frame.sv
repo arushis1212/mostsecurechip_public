@@ -62,6 +62,10 @@ module spi_frame (
   localparam logic [31:0]  CRC_INIT  = 32'hFFFFFFFF;
   localparam logic [527:0] DEAD_RESP = {qed_pkg::ST_DEAD, 512'd0};
 
+  // Section 9 KILL vector. Select directly by wire position during alarm so
+  // MISO cannot expose buffered data, even before the next clearing edge.
+  localparam logic [559:0] DEAD_FRAME = {DEAD_RESP, 32'hAA20943D};
+
   function automatic logic [31:0] crc_step(input logic [31:0] crc, input logic data_bit);
     crc_step = {crc[30:0], 1'b0} ^ ((crc[31] ^ data_bit) ? CRC_POLY : 32'd0);
   endfunction
@@ -180,6 +184,8 @@ module spi_frame (
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       crc_rx <= CRC_INIT;
+    end else if (alarm_i) begin
+      crc_rx <= CRC_INIT;
     end else if (shift_in) begin
       crc_rx <= crc_step(crc_rx, mosi);
     end else if (cs_begin) begin
@@ -203,7 +209,7 @@ module spi_frame (
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       rx_pl <= '0;
-    end else if (rx_clr_i) begin
+    end else if (alarm_i || rx_clr_i) begin
       rx_pl <= '0;
     end else if (shift_in && (n >= SALT_END) && (n < PAYLOAD_END)) begin
       rx_pl <= {rx_pl[510:0], mosi};
@@ -216,7 +222,9 @@ module spi_frame (
       frame_ok_o <= 1'b0;
     end else begin
       go_o <= request_done;
-      if (request_done) begin
+      if (alarm_i) begin
+        frame_ok_o <= 1'b0;
+      end else if (request_done) begin
         frame_ok_o <= (n == REQ_BITS) && (crc_rx == 32'd0);
       end
     end
@@ -244,7 +252,7 @@ module spi_frame (
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       tx <= DEAD_RESP;
-    end else if (is_busy && alarm_i) begin
+    end else if (alarm_i) begin
       tx <= DEAD_RESP;
     end else if (is_busy && tx_we_i) begin
       tx <= tx_written;
@@ -258,6 +266,8 @@ module spi_frame (
   // The CRC is computed while the data leaves, then shifted out itself.
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
+      crc_tx <= CRC_INIT;
+    end else if (alarm_i) begin
       crc_tx <= CRC_INIT;
     end else if (shift_out) begin
       crc_tx <= (n < TX_DATA_BITS) ? crc_step(crc_tx, tx[527]) : {crc_tx[30:0], 1'b0};
@@ -278,7 +288,11 @@ module spi_frame (
   always_comb begin
     miso_o = 1'b0;
     if ((st == RESP) && !csn && started) begin
-      if (n < TX_DATA_BITS) begin
+      if (alarm_i) begin
+        if (n < RSP_BITS) begin
+          miso_o = DEAD_FRAME[10'd559 - n];
+        end
+      end else if (n < TX_DATA_BITS) begin
         miso_o = tx[527];
       end else if (n < RSP_BITS) begin
         miso_o = crc_tx[31];

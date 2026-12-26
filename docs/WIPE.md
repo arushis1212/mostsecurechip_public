@@ -28,3 +28,17 @@ under the wipe condition.
 This is a bounded, digital guarantee. It assumes functioning clocks, power and
 registers. It does not measure physical erasure, remanence, leakage, randomness
 or detection latency. The SPI interface and merger sit outside the copy.
+
+## Shared interface
+
+Run `python3 scripts/regress.py -j 2 spi_wipe`. The original interface only
+overrode transmit writes during BUSY. Both solvers found a counterexample
+to the stronger pin rule in that implementation. The current check proves
+the pin rule in any frame position and checks the next-edge state of the RX
+payload, TX buffer, frame validity and both CRC registers. The pin and RX
+mutants must both fail. The shared alarm is sticky at the merger until reset.
+
+This response starts at the shared alarm input. It does not bound how long
+it takes to detect a physical event. The proof does not retract data that
+left the interface earlier. It does not assert that arbitrary internal
+storage, such as a previously received public salt, is erased.

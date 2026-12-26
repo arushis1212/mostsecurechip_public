@@ -1,0 +1,32 @@
+# Negative controls for the pin override and RX wipe.
+[tasks]
+pin
+rx
+
+[options]
+mode bmc
+depth 3
+expect fail
+
+[engines]
+smtbmc yices
+
+[script]
+pin: exec -expect-return 0 -- sed "s/miso_o = DEAD_FRAME.*;/miso_o = tx[527];/" spi_frame.sv > mutated.sv
+rx: exec -expect-return 0 -- sed "s/alarm_i || rx_clr_i/rx_clr_i/" spi_frame.sv > mutated.sv
+exec -expect-return 1 -- cmp -s spi_frame.sv mutated.sv
+read_verilog -sv qed_pkg.sv prims.sv mutated.sv
+hierarchy -check -top spi_frame
+proc
+expose spi_frame/w:tx spi_frame/w:crc_rx spi_frame/w:crc_tx spi_frame/w:n spi_frame/w:started
+read_verilog -formal -sv spi_wipe.sv
+prep -flatten -top spi_wipe
+memory_map
+opt -full
+check -assert
+
+[files]
+../../rtl/qed_pkg.sv
+../../rtl/prims.sv
+../../rtl/spi_frame.sv
+../spi_wipe.sv

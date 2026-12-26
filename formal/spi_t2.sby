@@ -1,15 +1,17 @@
 [tasks]
-prove
-reach
+prove induction primary
+second induction
+reach primary
 
 [options]
-prove: mode prove
-prove: depth 4
+induction: mode prove
+induction: depth 4
 reach: mode cover
 reach: depth 16
 
 [engines]
-smtbmc yices
+primary: smtbmc yices
+second: smtbmc bitwuzla
 
 [script]
 read_verilog -sv qed_pkg.sv prims.sv spi_frame.sv

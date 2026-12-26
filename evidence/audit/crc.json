@@ -1,0 +1,8 @@
+{
+  "payload_positions": 512,
+  "min_second_share_rank": 33,
+  "final_rank": 32,
+  "scope": "one position at a time, uniform independent mask",
+  "fixed_mask_control_rejected": true,
+  "unrotated_wiring_rejected": true
+}

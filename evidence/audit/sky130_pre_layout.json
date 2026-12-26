@@ -2,12 +2,12 @@
   "view": "pre-layout sky130_fd_sc_hd, LFSR, SAMPLE_DIV=64",
   "yosys": "Yosys 0.72+113",
   "sha256": {
-    "elaborated.json": "f4c274c738cab1eb88b8cd01db4b2471bb3b31265ef8a53d074e15fb8d6f6efd",
-    "topflat.json": "08c5aa9b38e8ff0175e467d1ef5e59cf0c834a43df1c0b871b4988ee195a126e",
+    "elaborated.json": "39aec35560c1254209f64e052618b51b0d648e3b27b55bc383772942f24f7121",
+    "topflat.json": "a8f73498b17ece34871cecce8939571d4fea1553b0b08f27ee2b1f8b22494b38",
     "tt.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135"
   },
   "counts": {
-    "mapped_cells": 67276,
+    "mapped_cells": 68366,
     "flops": 11713,
     "security_flops": 7907,
     "data_flops": 7680,

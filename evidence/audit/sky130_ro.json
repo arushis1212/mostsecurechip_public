@@ -1,0 +1,39 @@
+{
+  "view": "pre-layout sky130_fd_sc_hd, QED_RO (8 rings, topology only), SAMPLE_DIV=64",
+  "yosys": "Yosys 0.72+113",
+  "sha256": {
+    "elaborated.json": "02d5ec6a92a8c2603083430320007cc3cb19d8e9192656c3229c58b404ea3f5c",
+    "topflat.json": "c7d64c92f8c6aaec3c680d9e8ffb038f3b640daa80cab43ab351b5c69e5e459e",
+    "tt.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135"
+  },
+  "counts": {
+    "mapped_cells": 68536,
+    "flops": 11698,
+    "security_flops": 7907,
+    "data_flops": 7680,
+    "control_flops": 222,
+    "payload_flops": 512,
+    "rng_cells": 7505,
+    "output_pins": 6,
+    "release_bits": 128,
+    "uncut_data_flops": 7680,
+    "copy_cells": [
+      23789,
+      29131
+    ]
+  },
+  "passed": [
+    "T1",
+    "T4",
+    "T6 structural",
+    "T9",
+    "T13"
+  ],
+  "negative_controls_caught": [
+    "T1",
+    "T4",
+    "T9",
+    "T6",
+    "T13"
+  ]
+}

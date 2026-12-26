@@ -1,0 +1,27 @@
+# Check a changed checksum tap is caught.
+[options]
+mode bmc
+depth 4
+expect fail
+
+[engines]
+smtbmc yices
+
+[script]
+exec -expect-return 0 -- sed "s/04C11DB7/04C11DB6/" spi_frame.sv > mutated.sv
+exec -expect-return 1 -- cmp -s spi_frame.sv mutated.sv
+read_verilog -sv qed_pkg.sv prims.sv mutated.sv
+hierarchy -check -top spi_frame
+proc
+expose spi_frame/w:crc_rx spi_frame/w:shift_in spi_frame/w:cs_begin spi_frame/w:mosi
+read_verilog -formal -sv spi_crc.sv
+prep -flatten -top spi_crc
+memory_map
+opt -full
+check -assert
+
+[files]
+../../rtl/qed_pkg.sv
+../../rtl/prims.sv
+../../rtl/spi_frame.sv
+../spi_crc.sv

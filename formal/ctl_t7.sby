@@ -1,7 +1,9 @@
 # T7: lifecycle, budgets and counters only move forward; an alarm gives DEAD on the next cycle.
 [tasks]
-inv0
-inv1
+inv0 primary normal
+inv1 primary inverted
+bitwuzla0 second normal
+bitwuzla1 second inverted
 
 [options]
 mode prove
@@ -9,11 +11,12 @@ depth 3
 timeout 1500
 
 [engines]
-smtbmc yices
+primary: smtbmc yices
+second: smtbmc bitwuzla
 
 [script]
 read_verilog -sv -formal qed_pkg.sv prims.sv qed_ctl.sv ctl_t7.sv
-inv1: chparam -set INV 1 ctlp
+inverted: chparam -set INV 1 ctlp
 prep -flatten -top ctlp
 memory_map
 opt -full

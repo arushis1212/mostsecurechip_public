@@ -1,11 +1,20 @@
 # T6 (merger part): a released lane always equals both copies' strobed lanes, whatever the inputs do.
+[tasks]
+yices proof
+bitwuzla proof
+reach
+
 [options]
-mode prove
-depth 5
+proof: mode prove
+proof: depth 7
+reach: mode cover
+reach: depth 12
 timeout 1500
 
 [engines]
-smtbmc yices
+yices: smtbmc yices
+bitwuzla: smtbmc bitwuzla
+reach: smtbmc yices
 
 [script]
 read_verilog -sv -formal qed_pkg.sv prims.sv qed_merge.sv merge_t6.sv

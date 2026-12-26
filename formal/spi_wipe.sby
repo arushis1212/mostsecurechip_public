@@ -1,0 +1,28 @@
+[tasks]
+bitwuzla
+yices
+
+[options]
+mode prove
+depth 3
+
+[engines]
+bitwuzla: smtbmc bitwuzla
+yices: smtbmc yices
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv spi_frame.sv
+hierarchy -check -top spi_frame
+proc
+expose spi_frame/w:tx spi_frame/w:crc_rx spi_frame/w:crc_tx spi_frame/w:n spi_frame/w:started
+read_verilog -formal -sv spi_wipe.sv
+prep -flatten -top spi_wipe
+memory_map
+opt -full
+check -assert
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/spi_frame.sv
+spi_wipe.sv
