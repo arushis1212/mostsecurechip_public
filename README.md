@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **In development.** QED-1 has passed RTL simulation, formal checks of twelve properties and an initial set of pre-layout wiring checks. Full layout signoff, physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
+> **In development.** QED-1 has passed RTL simulation, formal checks of thirteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. Full layout signoff, physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
 
 ## The idea
 
@@ -63,7 +63,9 @@ Read the [threat assessment](docs/THREATS.md) for DRAM disturbance, supply fault
 | Controller limits | 69,637 commands on both polarities, including refusal after 4,096 derivations and after epoch 65,535 |
 | Mask scheduling | One-step proof checks half-buffer updates and spacing of live captures. [Mapped checks](docs/NETLIST_CHECKS.md) cover mask wiring, share destinations and linear layer ranks |
 | [System alarm propagation](docs/WIPE.md) | Both copies DEAD and SPI storage cleared within three edges of sampled RNG failure. The composed bound to mask-only gadget storage is six edges |
-| Planted errors | All 16 formal negative controls caught |
+| [Optional external interlock](board/README.md) | Simulated monitor trips inhibited output and reset both copies with the core clock stopped. A fresh restart was required. External sensors and hardware remain unverified |
+| Command schedule | Induction checks command selection, status, the 1,500-cycle internal schedule, data selections, release and clearing against an independent countdown and call table for both polarities |
+| Planted errors | All 18 formal negative controls caught |
 
 The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simulated-source and eight-oscillator sky130 mappings. They checked paths to the controllers, output pins and RNG, the inputs to both copies, and the survival of 7,907 security register bits. All five negative controls were detected.
 
@@ -73,7 +75,7 @@ A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two
 
 **Still open** are the full masking checks, command composition, final netlist isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
 
-The formal results apply to the RTL. Each of the twelve formal checks ran with two solvers. The counter boundary check starts from arbitrary values, so it does not need to run 65,535 consecutive epochs.
+The formal results apply to the RTL. Each of the fourteen formal checks ran with two solvers. The counter boundary check starts from arbitrary values, so it does not need to run 65,535 consecutive epochs.
 
 ## Run it
 

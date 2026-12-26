@@ -1,0 +1,21 @@
+[options]
+mode bmc
+depth 10
+expect fail
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+exec -expect-return 0 -- sed "s/if (armed && restart_i)/if (restart_i)/" qed_interlock.sv > mutated.sv
+exec -expect-return 1 -- cmp -s qed_interlock.sv mutated.sv
+read_verilog -formal -sv mutated.sv
+proc
+expose qed_interlock/w:running qed_interlock/w:armed qed_interlock/w:release_pipe
+read_verilog -formal -sv interlock.sv
+prep -flatten -top interlock
+check -assert
+
+[files]
+../../board/qed_interlock.sv
+../interlock.sv

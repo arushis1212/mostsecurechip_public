@@ -1,0 +1,31 @@
+[tasks]
+inv0 bw
+inv1 bw inverted
+yices0 yc
+yices1 yc inverted
+
+[options]
+mode prove
+depth 3
+
+[engines]
+bw: smtbmc bitwuzla
+yc: smtbmc yices
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv qed_ctl.sv
+inverted: chparam -set INV 1 qed_ctl
+hierarchy -check -top qed_ctl
+proc
+expose qed_ctl/w:cmd qed_ctl/w:busy qed_ctl/w:c qed_ctl/w:p qed_ctl/w:s qed_ctl/w:lc
+read_verilog -formal -sv ctl_schedule.sv
+prep -flatten -top ctl_schedule
+memory_map
+opt -full
+check -assert
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/qed_ctl.sv
+ctl_schedule.sv

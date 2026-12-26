@@ -62,3 +62,20 @@ ideal digital signals. It does not check electrical effects or path delay.
 
 Repeat on the final unpowered netlist under final/nl. The intermediate
 result cannot establish what subsequent timing repair and routing preserve.
+
+The [post-repair checkpoint](../evidence/audit/post_cts_repair.json)
+also matched after inserting 7,171 hold buffers. The HD typical library
+defines the added dlygate4sd3_1 cell's X output as A. The comparator treats
+this cell as a buffer for connectivity only. Physical timing must include
+its delay.
+
+    python3 pnr/reset_tree.py pnr/core/runs/<run>/<step>/qed_top.nl.v
+
+The [reset-tree audit](../evidence/audit/reset_tree.json) used the same
+post-repair file. Every flip-flop clock traces to the top clock through
+only recognized buffers. The external reset directly clears six flops
+in three separate two-stage chains. The three second stages supply the
+asynchronous controls of 3,150, 4,271 and 4,271 flops respectively. The
+comparison to the original netlist checks the individual destinations.
+This is connectivity evidence. Pulse width, recovery, removal, reset
+skew and brownout behavior require separate timing and physical checks.

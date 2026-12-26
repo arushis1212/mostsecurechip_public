@@ -1,0 +1,16 @@
+# Suppress the first-cycle root-key load.
+--pycode-begin--
+from pathlib import Path
+s = Path("../ctl_schedule.sby").read_text()
+for line in s[s.index("[options]"):].splitlines():
+    if line.startswith(("yc:", "inverted:")):
+        continue
+    if line.startswith("mode prove"):
+        output("expect fail")
+    if line.startswith("read_verilog -sv"):
+        output('exec -expect-return 0 -- sed "s/assign rk_load_o = at_s0/assign rk_load_o = !at_s0/" qed_ctl.sv > mutated.sv')
+        output("exec -expect-return 1 -- cmp -s qed_ctl.sv mutated.sv")
+        line = line.replace("qed_ctl.sv", "mutated.sv")
+    output(line.removeprefix("bw: ").replace("../rtl/", "../../rtl/").replace(
+        "ctl_schedule.sv", "../ctl_schedule.sv" if line == "ctl_schedule.sv" else "ctl_schedule.sv"))
+--pycode-end--

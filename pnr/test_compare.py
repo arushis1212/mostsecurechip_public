@@ -22,7 +22,9 @@ class ComparatorChecks(unittest.TestCase):
         revised = revised.replace(".A(a), .B(b)", ".A(b), .B(a)")
         revised = revised.replace("endmodule", """
 wire branch;
-sky130_fd_sc_hd__clkbuf_4 root (.A(clk), .X(branch));
+sky130_fd_sc_hd__clkbuf_4 root (.A(clk), .X(hold));
+wire hold;
+sky130_fd_sc_hd__dlygate4sd3_1 dly (.A(hold), .X(branch));
 endmodule""")
         self.assertEqual(compare(parse(BASE), parse(revised))["flops"], 1)
 

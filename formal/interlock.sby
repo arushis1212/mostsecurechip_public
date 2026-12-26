@@ -1,0 +1,27 @@
+[tasks]
+bw
+yc
+reach
+
+[options]
+bw: mode prove
+yc: mode prove
+reach: mode cover
+depth 14
+
+[engines]
+bw: smtbmc bitwuzla
+yc: smtbmc yices
+reach: smtbmc yices
+
+[script]
+read_verilog -formal -sv qed_interlock.sv
+proc
+expose qed_interlock/w:running qed_interlock/w:armed qed_interlock/w:release_pipe
+read_verilog -formal -sv interlock.sv
+prep -flatten -top interlock
+check -assert
+
+[files]
+../board/qed_interlock.sv
+interlock.sv

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-BUFFER = {"buf", "clkbuf", "clkdlybuf4s25", "clkdlybuf4s50"}
+BUFFER = {"buf", "clkbuf", "clkdlybuf4s25", "clkdlybuf4s50", "dlygate4sd3"}
 EMPTY = {"tapvpwrvgnd", "decap", "fill"}
 CELL = re.compile(r"sky130_fd_sc_hd__(\w+)_\d+\s+(\S+)\s+\((.*)\)", re.S)
 PORT = re.compile(r"\.(\w+)\(\s*([^\s()]+)\s*\)")

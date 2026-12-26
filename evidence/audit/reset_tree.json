@@ -1,0 +1,14 @@
+{
+  "synchronized_reset_loads": [
+    3150,
+    4271,
+    4271
+  ],
+  "synchronizer_pairs": 3,
+  "clock_loads": 11698,
+  "negative_controls": [
+    "tied clock",
+    "tied reset"
+  ],
+  "physical_sha256": "3278f2015b599713b445e8ff77adc3778dcdd7e43e999db84c94c66c91f1820d"
+}
