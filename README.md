@@ -72,6 +72,8 @@ The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simula
 
 ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CHECKS.md) at 11,698 flip-flops. The [clock-tree checkpoint](pnr/README.md) retained the mapped connectivity after buffer insertion. Full RTL-to-routed equivalence remains open.
 
+The [global-routing checkpoint](pnr/README.md) passed the nominal timing and antenna checks with estimated interconnect. Detailed routing, extracted timing across all corners and layout signoff remain open.
+
 A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 
 **Still open** are the full masking checks, command composition, final netlist isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.

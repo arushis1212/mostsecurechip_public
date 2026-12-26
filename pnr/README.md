@@ -99,3 +99,29 @@ Missing corners and renamed substitutes fail the check.
 The checker verifies the recorded digital evidence. It trusts the tools,
 their reports, the selected constraints and the mapping input records.
 It cannot establish physical fault resistance or production readiness.
+
+## Global-routing checkpoint
+
+    python3 pnr/check_global.py pnr/core/build/qed_top.nl.v pnr/core/runs/<run>
+
+The [recorded checkpoint](../evidence/audit/global_route.json) is an
+intermediate estimate at nominal RC, 25 °C, 1.80 V. Checks of the serialized
+netlist cover the repair step before antenna insertion. The recorded database
+hash and antenna counts cover the subsequent antenna repair. Check the final
+netlist separately. The flow logged missing routes during intermediate
+estimation, so these results cannot stand in for extracted timing.
+
+| Trial at nominal conditions | Slew violations | Fanout violations | Nets with antenna violations |
+|---|---:|---:|---:|
+| Original global route | 3 | 20 | 0 |
+| Standard repair after global routing | 4 | 28 | 0 |
+| Only jumpers for antenna repair | 3 | 0 | 159 |
+| 180 µm wire target, 25% repair margins | 0 | 0 | 0 |
+
+All trials started with the same global routing database. The last
+configuration inserted 8,059 buffers and resized 834 cells. It left
+11.8348 ns of estimated setup slack and 0.200234 ns of hold slack. It was
+selected for detailed routing. No timing constraint was relaxed. The
+repair trial used one OpenROAD thread, with three for detailed routing.
+The configuration now enables this repair for new runs. Rerouting can
+produce different placements, delays and database hashes.

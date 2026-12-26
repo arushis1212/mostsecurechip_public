@@ -1,0 +1,53 @@
+{
+  "scope": "global routing only, nominal RC and TT 25C 1.80V, estimated parasitics",
+  "database_sha256": "7008bee91529412848b87bbd442b11a43bf21f30b9bba53190e3cf54dd70995f",
+  "metrics": {
+    "design__max_slew_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "design__max_fanout_violation__count": 0,
+    "timing__setup_vio__count": 0,
+    "timing__hold_vio__count": 0,
+    "antenna__violating__pins": 0,
+    "antenna__violating__nets": 0
+  },
+  "slack_ns": {
+    "setup": 11.8348,
+    "hold": 0.200234
+  },
+  "ring_lengths": [
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37
+  ],
+  "pre_antenna_connectivity": {
+    "logic_and_storage": 68530,
+    "outputs": 6,
+    "flops": 11698,
+    "controls": [
+      "D",
+      "CLK",
+      "RESET_B"
+    ],
+    "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+    "physical_sha256": "f0df62c3c70dadb81bff3b496ede752776f34b1dcd2645460b113a40dca99932"
+  },
+  "pre_antenna_resets": {
+    "synchronized_reset_loads": [
+      3150,
+      4271,
+      4271
+    ],
+    "synchronizer_pairs": 3,
+    "clock_loads": 11698,
+    "negative_controls": [
+      "tied clock",
+      "tied reset"
+    ],
+    "physical_sha256": "f0df62c3c70dadb81bff3b496ede752776f34b1dcd2645460b113a40dca99932"
+  }
+}
