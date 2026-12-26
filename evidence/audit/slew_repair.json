@@ -1,5 +1,5 @@
 {
-  "scope": "routed, extracted timing and digital connectivity only",
+  "scope": "routed layout, geometry, LVS, extracted timing and connectivity",
   "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
   "routing": {
     "route__drc_errors": 0,
@@ -147,5 +147,33 @@
       "open_pins": 387,
       "no_loads": 276
     }
+  },
+  "layout_hashes": {
+    "gds/qed_top.gds": "4249d0594f2ef02c36459e04c9c88bd32a798e494214f54a62fc4cdaee56c40b",
+    "mag_gds/qed_top.magic.gds": "4249d0594f2ef02c36459e04c9c88bd32a798e494214f54a62fc4cdaee56c40b",
+    "klayout_gds/qed_top.klayout.gds": "f7856112d379f370802df2d6b21cf9c27f0dc35b01fb850a078359b3290e0482",
+    "nl/qed_top.nl.v": "ccbb18f9fdb720cb3fa0f49ac3f40e4524f8226eadb1f56aacc8c95c8e1dfbb3"
+  },
+  "final_counts": {
+    "design__max_fanout_violation__count": 0,
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "design__lvs_property_fail__count": 0,
+    "design__lvs_unmatched_device__count": 0,
+    "design__lvs_unmatched_net__count": 0,
+    "design__lvs_unmatched_pin__count": 0,
+    "design__xor_difference__count": 0,
+    "route__antenna_violation__count": 0,
+    "antenna__violating__pins": 0,
+    "antenna__violating__nets": 0,
+    "timing__setup_vio__count": 0,
+    "timing__hold_vio__count": 0,
+    "design__max_slew_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "timing__unannotated_net_filtered__count": 0
   }
 }

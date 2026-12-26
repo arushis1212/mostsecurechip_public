@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **In development.** QED-1 has passed RTL simulation, formal checks of fourteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. **The third routed core passed extracted timing at 40 MHz, electrical limits and antenna checks.** Physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
+> **Research core only.** The [third layout](pnr/REPAIR.md#third-layout-with-incremental-changes) passed the configured 40 MHz timing, electrical, antenna, design-rule and schematic checks. QED-1 has never been manufactured. Physical security and comparative security claims remain unverified.
 
 ## The idea
 
@@ -78,15 +78,19 @@ The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simula
 
 ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CHECKS.md) at 11,698 flip-flops. The [clock-tree checkpoint](pnr/README.md) retained the mapped connectivity after buffer insertion. The same comparison passed after routing and filler insertion. A [direct comparison](docs/NETLIST_CHECKS.md#direct-routed-comparison) matched the first routed layout to the elaborated RTL. It assumes ideal digital cells and the recorded toolchain.
 
-The [first extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. Magic and KLayout reported zero design-rule errors and zero XOR differences. Netgen reported a layout-versus-schematic match. The router reported zero antenna errors. The combined signoff check failed.
+### Physical results
 
-The [second layout](pnr/REPAIR.md) passed setup and hold across nine extracted corners with minimum margins of 0.865 ns and 0.041 ns. Capacitance and fanout passed. The slowest corner had 245 transition violations across 68 nets. One antenna violation remained. Direct RTL equivalence, logical isolation, geometry and schematic comparison checks passed.
+The [combined check](evidence/audit/core_check.json) passed on the third sky130 core layout. All nine extracted corners passed setup, hold, slew, capacitance and fanout at 40 MHz. Magic and KLayout found zero rule errors and zero differences between the layout exports. Netgen matched the schematic. The [timing assumptions](pnr/README.md#verifying-timing-inputs) and [remaining risks](docs/THREATS.md) limit what those results establish.
 
-The [third layout](pnr/REPAIR.md#third-layout-with-incremental-changes) passed setup, hold, slew, capacitance and fanout across the nine checked corners. Its minimum setup and hold margins were 0.865 ns and 0.044 ns. Routing and antenna checks, direct equivalence and logical isolation passed. See the [timing assumptions](pnr/README.md#verifying-timing-inputs).
+| Layout | Worst setup slack | Remaining failures in the checked metrics |
+|---|---:|---|
+| [First](evidence/audit/post_route.json) | −6.259 ns | Setup, slew and capacitance |
+| [Second](evidence/audit/line_repair.json) | +0.865 ns | Slew on 68 nets at the slowest corner and one antenna violation |
+| [Third](evidence/audit/slew_repair.json) | +0.865 ns | None. Minimum hold slack was +0.044 ns |
 
 A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 
-**Still open** are the full masking checks, command composition, physical isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
+**Still open** are the full masking checks, command composition, physical isolation, fault injection, leakage simulation, coverage, pad and package integration, entropy characterization and independent review. The default design uses a simulated noise source.
 
 The formal results apply to the RTL. Each of the fifteen formal checks ran with two solvers. The counter boundary check starts from arbitrary values, so it does not need to run 65,535 consecutive epochs.
 

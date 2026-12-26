@@ -119,6 +119,24 @@ checks](../evidence/audit/slew_repair_isolation.json) refer to the same
 post-filler netlist. This is core-level evidence. The flow does not include
 a pad ring, package or physical supply and clock monitors.
 
+The [combined core check](../evidence/audit/core_check.json) passed on
+the final GDS. Magic and KLayout each reported zero design-rule errors
+and the stream-out comparison reported zero differences. Netgen found
+no device, net, pin or property mismatches. The public and private
+checkouts produced identical results on the same local build products.
+The GDS SHA-256 is
+`4249d0594f2ef02c36459e04c9c88bd32a798e494214f54a62fc4cdaee56c40b`.
+The binary layout and tool databases remain local build products.
+
+Resume the named run at OpenROAD.IRDropReport after the timing step.
+Use the same die dimensions and two OpenROAD threads. Run the following
+from the repository root after the flow completes, with the hash-matched
+synthesis snapshots available as build/cec.
+
+    python3 pnr/report_routed.py --include-final build/cec/qed_top.nl.v pnr/core/runs/slew_repair
+    python3 pnr/check_core.py build/cec pnr/core/runs/slew_repair/final
+    python3 pnr/isolation.py build/cec pnr/core/runs/slew_repair/final/nl/qed_top.nl.v
+
 The router inserted one additional diode during the incremental run.
 OpenROAD warned of unsupported LEF58 enclosure syntax. The flow also skips
 the optional wire-length threshold check because no limit is configured.

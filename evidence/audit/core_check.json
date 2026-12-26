@@ -1,0 +1,83 @@
+{
+  "layout": {
+    "design": "qed_top",
+    "timing_slack_ns": {
+      "setup": 0.8648353389327803,
+      "hold": 0.043658189410492654
+    },
+    "ring_lengths": [
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37
+    ],
+    "metrics": {
+      "design__max_fanout_violation__count": 0,
+      "route__drc_errors": 0,
+      "magic__drc_error__count": 0,
+      "klayout__drc_error__count": 0,
+      "design__lvs_error__count": 0,
+      "design__lvs_device_difference__count": 0,
+      "design__lvs_net_difference__count": 0,
+      "design__lvs_property_fail__count": 0,
+      "design__lvs_unmatched_device__count": 0,
+      "design__lvs_unmatched_net__count": 0,
+      "design__lvs_unmatched_pin__count": 0,
+      "design__xor_difference__count": 0,
+      "route__antenna_violation__count": 0,
+      "antenna__violating__pins": 0,
+      "antenna__violating__nets": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "sha256": {
+      "qed_top.nl.v": "ccbb18f9fdb720cb3fa0f49ac3f40e4524f8226eadb1f56aacc8c95c8e1dfbb3",
+      "qed_top.gds": "4249d0594f2ef02c36459e04c9c88bd32a798e494214f54a62fc4cdaee56c40b"
+    }
+  },
+  "connectivity": {
+    "logic_and_storage": 68530,
+    "outputs": 6,
+    "flops": 11698,
+    "controls": [
+      "D",
+      "CLK",
+      "RESET_B"
+    ],
+    "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+    "physical_sha256": "ccbb18f9fdb720cb3fa0f49ac3f40e4524f8226eadb1f56aacc8c95c8e1dfbb3"
+  },
+  "reset": {
+    "synchronized_reset_loads": [
+      3150,
+      4271,
+      4271
+    ],
+    "synchronizer_pairs": 3,
+    "clock_loads": 11698,
+    "negative_controls": [
+      "tied clock",
+      "tied reset"
+    ],
+    "physical_sha256": "ccbb18f9fdb720cb3fa0f49ac3f40e4524f8226eadb1f56aacc8c95c8e1dfbb3"
+  },
+  "timing_inputs": {
+    "sdc_commands_sha256": "851c1809a4232770deb031bf7f67e4f5f6b1cc581b944fcee105dfc7059efb7c",
+    "spef_sha256": {
+      "max": "6607f4b0ec9c012b8622ac0acf1268098b6c2363c7f9ec59991ad98e6638d08a",
+      "min": "3000f0dac3b544e02b3e9b0b0df2324cd0c28cca8fb541c3e7c739217079bc2c",
+      "nom": "aa90984c1f9f0062fff4fe48676022f16172055c934d047158ef8b887964f728"
+    },
+    "unannotated_per_corner": {
+      "open_pins": 387,
+      "no_loads": 276
+    }
+  }
+}
