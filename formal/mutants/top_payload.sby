@@ -1,0 +1,15 @@
+# Clear the payload before copy B can load it.
+--pycode-begin--
+from pathlib import Path
+s = Path("../top_response.sby").read_text()
+for line in s[s.index("[options]"):].splitlines():
+    if line.startswith("yices:"):
+        continue
+    if line.startswith("mode bmc"):
+        output("expect fail")
+    if line.startswith("read_verilog"):
+        output('exec -expect-return 0 -- sed "s/alarm_i || rx_clr_i/alarm_i || rx_clr_i || is_busy/" spi_frame.sv > mutated.sv')
+        output("exec -expect-return 1 -- cmp -s spi_frame.sv mutated.sv")
+        line = line.replace("spi_frame.sv", "mutated.sv")
+    output(line.removeprefix("bitwuzla: ").replace("../rtl/", "../../rtl/"))
+--pycode-end--

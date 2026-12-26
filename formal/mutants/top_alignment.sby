@@ -1,0 +1,18 @@
+# Add an early start pulse from the first copy to the second.
+--pycode-begin--
+from pathlib import Path
+s = Path("../top_alignment.sby").read_text()
+for line in s[s.index("[options]"):].splitlines():
+    if line.startswith("yices:"):
+        continue
+    if line.startswith("depth "):
+        line = "depth 14"
+    if line.startswith("mode prove"):
+        line = "mode bmc"
+        output("expect fail")
+    if line.startswith("read_verilog"):
+        output('exec -expect-return 0 -- sed "s/[.]go_i      (go_b)/.go_i      (go | go_b)/" qed_top.sv > mutated.sv')
+        output("exec -expect-return 1 -- cmp -s qed_top.sv mutated.sv")
+        line = line.replace("qed_top.sv", "mutated.sv")
+    output(line.removeprefix("bitwuzla: ").replace("../rtl/", "../../rtl/"))
+--pycode-end--

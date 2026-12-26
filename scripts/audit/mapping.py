@@ -22,9 +22,13 @@ def cut(folder, source, aliases=None, free=4):
                 preset = k == "$_DFF_PN1_"
                 clk, rst = pins["C"], pins["R"]
             else:
-                require(k in ("sky130_fd_sc_hd__dfrtp_1", "sky130_fd_sc_hd__dfstp_1"),
+                family, drive = k.rsplit("_", 1)
+                preset = family == "sky130_fd_sc_hd__dfstp"
+                allowed = {"1"}
+                if source == "routed":
+                    allowed = {"1", "2"} if preset else {"1", "2", "4"}
+                require((preset or family == "sky130_fd_sc_hd__dfrtp") and drive in allowed,
                         f"unknown mapped flop {k}")
-                preset = k.endswith("dfstp_1")
                 clk, rst = pins["CLK"], pins["SET_B" if preset else "RESET_B"]
             label = aliases[name] if aliases is not None else name
             flops[label] = preset, pins["Q"], pins["D"], clk, rst
@@ -81,8 +85,10 @@ def boundary(path, free):
 
 
 def compare(work, other, free=4):
-    require(boundary(work / "generic.aig", free) == boundary(work / (other + ".aig"), free),
-            "AIG port order differs")
+    gold = boundary(work / "generic.aig", free)
+    candidate = boundary(work / (other + ".aig"), free)
+    differences = [(a, b) for a, b in zip(gold, candidate) if a != b]
+    require(not differences, f"AIG port order differs at {len(differences)} ports: {differences[:5]}")
     proc = subprocess.run(["yosys-abc", "-c", f"&cec -T 120 generic.aig {other}.aig"],
                           cwd=work, text=True, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, timeout=180)

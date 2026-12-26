@@ -43,6 +43,13 @@ check -assert
 
 [file response.smtc]
 --pycode-begin--
+# T11 request stability. Prove each busy transition separately from
+# the inductive top_alignment timer and clear bounds.
+output("always 1")
+for field in ("op", "fok", "pl", "salt"):
+    guard = "(and [rs] [-1:rs] [-1:busy] (not (or [-1:ac] [-1:bc] [-1:al_s])))"
+    output(f"assert (=> {guard} (= [{field}] [-1:{field}]))")
+
 def trigger(age, net):
     stable = " ".join(f"[-{i}:{r}]" if i else f"[{r}]"
                       for r in ("rs", "ra", "rb") for i in range(age+1))

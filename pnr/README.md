@@ -84,11 +84,15 @@ skew and brownout behavior require separate timing and physical checks.
 
     python3 scripts/audit/mapping.py pnr/core/build
     python3 scripts/audit/elaboration.py pnr/core/build
-    python3 pnr/check_core.py pnr/core/build pnr/core/runs/<run>/final
+    python3 scripts/audit/elaboration.py pnr/core/build --routed pnr/core/runs/<run>/final/nl/qed_top.nl.v > pnr/core/build/cec.json
+    python3 pnr/check_core.py pnr/core/build pnr/core/runs/<run>/final --cec pnr/core/build/cec.json
 
 The combined checker requires the recorded hashes of the Liberty file,
 elaborated and generic snapshots, mapped JSON and serialized Verilog.
-Different inputs require a fresh evidence review. It checks the final
+It requires a direct routed equivalence result and its failing control,
+bound to the final netlist. Without an explicit --cec file it looks for
+evidence/audit/<run>_cec.json. Different inputs require a fresh evidence
+review. The checker inspects the final
 metrics and oscillator loops, compares the netlists and audits the resets
 against the same final file. The gate requires zero reported fanout,
 slew, capacitance, hold, setup and filtered annotation violations overall

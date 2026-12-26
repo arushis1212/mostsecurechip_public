@@ -20,7 +20,7 @@ def check(ok, detail):
         raise ValueError(detail)
 
 
-def parse(text):
+def parse(text, *, canonical=True):
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S).strip()
     header, body = text.split(";", 1)
     match = re.fullmatch(r"module qed_top\s*\(([^()]+)\)", header)
@@ -94,9 +94,9 @@ def parse(text):
     signature = {}
     for name, (kind, pins) in gates.items():
         links = {pin: trace(net) for pin, net in pins.items()}
-        if SYMMETRIC.fullmatch(kind):
+        if canonical and SYMMETRIC.fullmatch(kind):
             links = dict(zip(sorted(links), sorted(links.values())))
-        if kind in ("a2111oi", "o2111ai"):
+        if canonical and kind in ("a2111oi", "o2111ai"):
             # The Liberty functions are symmetric over B1,C1,D1 only
             # relative to the separate A1,A2 pair. Never mix the groups.
             pins3 = ("B1", "C1", "D1")

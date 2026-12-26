@@ -1,0 +1,70 @@
+# T11 system schedule. Live inputs remain unconstrained after reset.
+[tasks]
+bitwuzla
+yices
+
+[options]
+mode prove
+depth 3
+smtc align.smtc
+
+[engines]
+bitwuzla: smtbmc bitwuzla
+yices: smtbmc yices
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv ascon_lin.sv ascon_dom.sv qed_ctl.sv qed_dp.sv qed_copy.sv qed_merge.sv spi_frame.sv rng_src.sv rng_health.sv rng_cond.sv rng_trivium.sv rng_top.sv qed_top.sv
+hierarchy -check -top qed_top
+proc
+setattr -mod -unset keep_hierarchy *
+flatten
+prep -top qed_top
+memory_map
+opt -full
+check -assert
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/ascon_lin.sv
+../rtl/ascon_dom.sv
+../rtl/qed_ctl.sv
+../rtl/qed_dp.sv
+../rtl/qed_copy.sv
+../rtl/qed_merge.sv
+../rtl/spi_frame.sv
+../rtl/rng_src.sv
+../rtl/rng_health.sv
+../rtl/rng_cond.sv
+../rtl/rng_trivium.sv
+../rtl/rng_top.sv
+../rtl/qed_top.sv
+
+[file align.smtc]
+initial
+assume (not [rst_n])
+always
+assert (= [u_ra.r] [u_rs.r])
+assert (= [u_rb.r] [u_rs.r])
+assert (=> [busy] (bvult [u_spi.tmr] (_ bv1536 11)))
+--pycode-begin--
+t = "[u_spi.tmr]"
+# Pipeline elements of the shared three-cycle delay. A pulse cannot
+# survive after the timer leaves the corresponding busy cycle.
+for age, go in enumerate(("[go]", "(= ((_ extract 162 162) [u_dly.r]) #b1)",
+                          "(= ((_ extract 325 325) [u_dly.r]) #b1)", "[go_b]")):
+    output(f"assert (= {go} (and [busy] (= {t} (_ bv{age} 11))))")
+for copy, start in (("a", 1), ("b", 4)):
+    base = f"u_{copy}.u_ctl."
+    c,p,s,b = (f"[{base}{n}]" for n in ("c","p","s","busy"))
+    output(f"assert (= {b} (and [busy] (bvuge {t} (_ bv{start} 11)) (bvult {t} (_ bv{start+1500} 11))))")
+    output(f"assert (and (bvult {c} #b11) (bvult {p} #b10100) (bvult {s} #b11001))")
+    output(f"assert (=> (not {b}) (= (concat {c} (concat {p} {s})) (_ bv0 12)))")
+    call = f"(bvmul (_ bv500 11) ((_ zero_extend 9) {c}))"
+    step = f"(bvmul (_ bv25 11) ((_ zero_extend 6) {p}))"
+    pos = f"(bvadd (bvadd {call} {step}) (bvadd ((_ zero_extend 6) {s}) (_ bv{start} 11)))"
+    output(f"assert (=> {b} (= {t} {pos}))")
+# Neither controller requests a payload wipe before both provisioning
+# loads. The complementary transition check is in top_response.sby.
+output("assert (=> (and [busy] (bvult [u_spi.tmr] (_ bv4 11))) (not (or [ac] [bc])))")
+--pycode-end--

@@ -1,0 +1,51 @@
+{
+  "scope": "digital fan-in modulo transparent buffers, sizing and symmetric pins",
+  "passed": [
+    "T1",
+    "T4",
+    "T6 structural",
+    "T9",
+    "T13"
+  ],
+  "counts": {
+    "mapped_cells": 68536,
+    "flops": 11698,
+    "security_flops": 7907,
+    "data_flops": 7680,
+    "control_flops": 222,
+    "payload_flops": 512,
+    "rng_cells": 7505,
+    "output_pins": 6,
+    "release_bits": 128,
+    "uncut_data_flops": 7680,
+    "copy_cells": [
+      23789,
+      29131
+    ]
+  },
+  "mapped_controls": [
+    "T1",
+    "T4",
+    "T9",
+    "T6",
+    "T13"
+  ],
+  "mapped_hashes": {
+    "elaborated.json": "02d5ec6a92a8c2603083430320007cc3cb19d8e9192656c3229c58b404ea3f5c",
+    "topflat.json": "c7d64c92f8c6aaec3c680d9e8ffb038f3b640daa80cab43ab351b5c69e5e459e",
+    "tt.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135"
+  },
+  "matched_nonbuffer_cells": 68530,
+  "routed": {
+    "logic_and_storage": 68530,
+    "outputs": 6,
+    "flops": 11698,
+    "controls": [
+      "D",
+      "CLK",
+      "RESET_B"
+    ],
+    "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+    "physical_sha256": "5c46b919c4fad254ecf042e3c22fd887cfdae74fac2cf2737004594530dc794d"
+  }
+}

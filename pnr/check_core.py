@@ -33,10 +33,23 @@ def bind(mapping, evidence):
                           f"{name} input mismatch for {path}")
 
 
-def audit(mapping, final, evidence):
+def bind_routed(mapping, netlist, report):
+    record = json.loads(report.read_text())
+    expected = {name: digest(mapping / name)
+                for name in ("tt.lib", "elaborated.json", "qed_top.nl.v")}
+    expected["routed"] = digest(netlist)
+    compare.check(record["sha256"] == expected, "routed comparison input mismatch")
+    compare.check(record["result"] == "equivalent" and
+                  record["control"] == "clock on data input rejected" and
+                  (record["flops"], record["rings"], record["free_undefined_bits"])
+                  == (11698, 8, 23228), "incomplete routed comparison")
+
+
+def audit(mapping, final, evidence, cec=None):
     bind(mapping, evidence)
-    layout = check_layout.check(final, False)
     netlist = final / "nl" / "qed_top.nl.v"
+    bind_routed(mapping, netlist, cec or evidence / (final.parent.name + "_cec.json"))
+    layout = check_layout.check(final, False)
     connectivity = compare.audit(mapping / "qed_top.nl.v", netlist)
     resets = reset_tree.audit(netlist)
     compare.check(layout["sha256"][netlist.name] == connectivity["physical_sha256"]
@@ -48,6 +61,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mapping", type=Path)
     parser.add_argument("final", type=Path)
+    parser.add_argument("--cec", type=Path, help="direct routed comparison JSON for a new run")
     args = parser.parse_args()
     evidence = Path(__file__).resolve().parents[1] / "evidence" / "audit"
-    print(json.dumps(audit(args.mapping, args.final, evidence), indent=2))
+    print(json.dumps(audit(args.mapping, args.final, evidence, args.cec), indent=2))

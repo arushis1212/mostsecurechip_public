@@ -110,8 +110,8 @@ result. A control connects the clock to one data input and must fail.
 
 This does not check the RTL front end, optimizations before the generic
 snapshot or Verilog serialization for physical design. The [physical
-comparison](../pnr/README.md) starts with that serialized input. A full
-RTL-to-routed proof remains open.
+comparison](../pnr/README.md) starts with that serialized input. See the
+separate direct routed comparison below.
 
 ## Elaborated RTL through physical input
 
@@ -129,3 +129,42 @@ return an explicit equivalence result across the registered boundary.
 
 The elaboration, cell functions and verification tools remain trusted.
 The scalar input hash links this result to the physical comparison.
+
+## Direct routed comparison
+
+    python3 scripts/audit/elaboration.py build/ro --routed pnr/core/runs/<run>/final/nl/qed_top.nl.v
+
+The [first routed result](../evidence/audit/short_wires_cec.json) compares
+the elaborated RTL directly against the final digital logic after filler
+insertion. The serialized input supplies the mapping from register instance
+names to RTL signals. The checker drops only pinless fill and substrate tap
+instances before reading the netlist. It accepts the reviewed reset and
+preset flip-flop drive strengths from the recorded Liberty file. OpenROAD
+sorts ports alphabetically, so the checker matches each name, direction
+and width before restoring reference order and comparing AIG symbols.
+
+ABC matched all 35,116 output bits of the combinational comparison, including
+register data, clocks and asynchronous controls, the two inputs to each
+oscillator NAND and the six pins. Replacing one data input with the clock
+failed. This is a whole-design digital check under the same register and
+oscillator cuts as above. It establishes neither physical timing nor
+analog behavior.
+
+## Carrying structural checks through routing
+
+    python3 pnr/isolation.py build/ro pnr/core/runs/<run>/final/nl/qed_top.nl.v
+
+The [first routed isolation result](../evidence/audit/short_wires_isolation.json)
+links the named synthesis graph to the final unpowered netlist. The checker
+reruns T1, T4, structural T6, T9 and T13 and requires the recorded hashes and
+all five failing controls. It then walks backward from the six outputs through
+all logic, including register data, clock, reset and feedback. It matches
+pin names before serialization and verifies a one-to-one correspondence with
+all 68,530 nonbuffer logic and storage cells. This accounts for synthesis
+renaming and six original buffers. The physical comparator then checks those
+drivers against the routed netlist with the documented pin symmetries.
+
+The counts are for logical dependencies after collapsing transparent
+buffers. A shared wire or buffer can still carry a common physical fault.
+This check does not establish physical distance, separate supplies or the
+masking conditions in T5.

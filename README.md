@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **In development.** QED-1 has passed RTL simulation, formal checks of thirteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. **The first routed core failed the 40 MHz timing target and electrical checks.** Physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
+> **In development.** QED-1 has passed RTL simulation, formal checks of fourteen core properties and initial wiring checks. A separate board interlock has also passed digital tests. **The first routed core failed the 40 MHz timing target and electrical checks.** Physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
 
 ## The idea
 
@@ -66,19 +66,20 @@ Read the [threat assessment](docs/THREATS.md) for DRAM disturbance, supply fault
 | [Asynchronous reset](docs/WIPE.md) | Checked reset values and control sources for 9,430 selected bits in the oscillator mapping, including copy B’s inverted storage |
 | [Optional external interlock](board/README.md) | Simulated monitor trips inhibited output and reset both copies with the core clock stopped. A fresh restart was required. External sensors and hardware remain unverified |
 | Command schedule | Induction checks command selection, status, the 1,500-cycle internal schedule, data selections, release and clearing against an independent countdown and call table for both polarities |
-| Planted errors | All 18 formal negative controls caught |
+| Request alignment | Both controllers follow the SPI timer by induction. Copy A starts at timer 0 and copy B at 3. The frame stays stable through both provisioning loads unless reset or alarm interrupts it |
+| Planted errors | All 20 formal negative controls caught |
 
-The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simulated-source and eight-oscillator sky130 mappings. They checked paths to the controllers, output pins and RNG, the inputs to both copies, and the survival of 7,907 security register bits. All five negative controls were detected.
+The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simulated-source and eight-oscillator sky130 mappings. They checked paths to the controllers, output pins and RNG, the inputs to both copies, and the survival of 7,907 security register bits. All five negative controls were detected. The [routed wiring check](docs/NETLIST_CHECKS.md#carrying-structural-checks-through-routing) confirmed that those logical dependencies survived physical optimization of the first layout.
 
-ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CHECKS.md) at 11,698 flip-flops. The [clock-tree checkpoint](pnr/README.md) retained the mapped connectivity after buffer insertion. The same comparison passed after routing and filler insertion. It assumes ideal digital cells and the recorded toolchain.
+ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CHECKS.md) at 11,698 flip-flops. The [clock-tree checkpoint](pnr/README.md) retained the mapped connectivity after buffer insertion. The same comparison passed after routing and filler insertion. A [direct comparison](docs/NETLIST_CHECKS.md#direct-routed-comparison) matched the first routed layout to the elaborated RTL. It assumes ideal digital cells and the recorded toolchain.
 
 The [extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. Magic and KLayout reported zero design-rule errors and zero XOR differences. Netgen reported a layout-versus-schematic match. The router reported zero antenna errors. The combined signoff check failed.
 
 A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 
-**Still open** are the full masking checks, command composition, final netlist isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
+**Still open** are the full masking checks, command composition, physical isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
 
-The formal results apply to the RTL. Each of the fourteen formal checks ran with two solvers. The counter boundary check starts from arbitrary values, so it does not need to run 65,535 consecutive epochs.
+The formal results apply to the RTL. Each of the fifteen formal checks ran with two solvers. The counter boundary check starts from arbitrary values, so it does not need to run 65,535 consecutive epochs.
 
 ## Run it
 
