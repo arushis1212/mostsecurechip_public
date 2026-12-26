@@ -82,7 +82,11 @@ slow process corners.
 
 The [direct comparison](../evidence/audit/line_repair_cec.json) and
 [isolation checks](../evidence/audit/line_repair_isolation.json) passed
-on the same netlist. These checks use ideal digital cells.
+on the same netlist. These checks use ideal digital cells. Netgen matched
+the schematic with no unmatched pins, devices, nets or property errors.
+Magic and KLayout each reported zero design-rule errors. The stream-out
+comparison found zero differences. The combined checker rejected this
+layout because of the remaining antenna and slew violations.
 
 ## Incremental repair of 68 nets
 

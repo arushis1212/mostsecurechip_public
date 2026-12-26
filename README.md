@@ -80,7 +80,7 @@ ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CH
 
 The [first extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. Magic and KLayout reported zero design-rule errors and zero XOR differences. Netgen reported a layout-versus-schematic match. The router reported zero antenna errors. The combined signoff check failed.
 
-The [second layout](pnr/REPAIR.md) passed setup and hold across nine extracted corners with minimum margins of 0.865 ns and 0.041 ns. Capacitance and fanout passed. The slowest corner had 245 transition violations across 68 nets. One antenna violation remained. Direct RTL equivalence and logical isolation checks passed.
+The [second layout](pnr/REPAIR.md) passed setup and hold across nine extracted corners with minimum margins of 0.865 ns and 0.041 ns. Capacitance and fanout passed. The slowest corner had 245 transition violations across 68 nets. One antenna violation remained. Direct RTL equivalence, logical isolation, geometry and schematic comparison checks passed.
 
 A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 
