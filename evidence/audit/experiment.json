@@ -1,0 +1,68 @@
+{
+  "scope": "two estimated corners before detailed routing, not signoff",
+  "sha256": {
+    "qed_top.odb": "733cb57f62d9b3bb020bcd894e94570ef13fe20056fb1948e0ea893033b8b6db",
+    "qed_top.nl.v": "86ef2b28711ab8cebe9de3c7cf559a03539e74156b39f531b0cfb246a29a34ec",
+    "qed_top.sdc": "fe05cfd2b095b4db67c46f884c986ba07f62fed02af102e6c5e4076b7351c439"
+  },
+  "estimates": {
+    "max_ss_100C_1v60": {
+      "timing__setup__ws": 3.01232,
+      "timing__hold__ws": 0.709042,
+      "timing__hold_vio__count": 0,
+      "timing__setup_vio__count": 0,
+      "design__max_fanout_violation__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "antenna__violating__nets": 0,
+      "antenna__violating__pins": 0
+    },
+    "min_ff_n40C_1v95": {
+      "timing__setup__ws": 16.6317,
+      "timing__hold__ws": 0.0504146,
+      "timing__hold_vio__count": 0,
+      "timing__setup_vio__count": 0,
+      "design__max_fanout_violation__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "antenna__violating__nets": 0,
+      "antenna__violating__pins": 0
+    }
+  },
+  "comparison": {
+    "logic_and_storage": 68530,
+    "outputs": 6,
+    "flops": 11698,
+    "controls": [
+      "D",
+      "CLK",
+      "RESET_B"
+    ],
+    "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+    "physical_sha256": "86ef2b28711ab8cebe9de3c7cf559a03539e74156b39f531b0cfb246a29a34ec"
+  },
+  "reset": {
+    "synchronized_reset_loads": [
+      3150,
+      4271,
+      4271
+    ],
+    "synchronizer_pairs": 3,
+    "clock_loads": 11698,
+    "negative_controls": [
+      "tied clock",
+      "tied reset"
+    ],
+    "physical_sha256": "86ef2b28711ab8cebe9de3c7cf559a03539e74156b39f531b0cfb246a29a34ec"
+  },
+  "rings": [
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37
+  ]
+}

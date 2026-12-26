@@ -7,7 +7,8 @@ import json
 from pathlib import Path
 import re
 
-BUFFER = {"buf", "clkbuf", "clkdlybuf4s25", "clkdlybuf4s50", "dlygate4sd3"}
+BUFFER = {"buf", "clkbuf", "clkdlybuf4s25", "clkdlybuf4s50", "dlygate4sd3",
+          "clkdlybuf4s15", "clkdlybuf4s18", "dlymetal6s2s"}
 EMPTY = {"tapvpwrvgnd", "decap", "fill"}
 CELL = re.compile(r"sky130_fd_sc_hd__(\w+)_\d+\s+(\S+)\s+\((.*)\)", re.S)
 PORT = re.compile(r"\.(\w+)\(\s*([^\s()]+)\s*\)")
@@ -95,6 +96,11 @@ def parse(text):
         links = {pin: trace(net) for pin, net in pins.items()}
         if SYMMETRIC.fullmatch(kind):
             links = dict(zip(sorted(links), sorted(links.values())))
+        if kind in ("a2111oi", "o2111ai"):
+            # The Liberty functions are symmetric over B1,C1,D1 only
+            # relative to the separate A1,A2 pair. Never mix the groups.
+            pins3 = ("B1", "C1", "D1")
+            links.update(zip(pins3, sorted(links[k] for k in pins3)))
         signature[name] = kind, links
     return sorted(inputs), {net: trace(net) for net in outputs}, signature
 

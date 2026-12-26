@@ -28,6 +28,16 @@ sky130_fd_sc_hd__dlygate4sd3_1 dly (.A(hold), .X(branch));
 endmodule""")
         self.assertEqual(compare(parse(BASE), parse(revised))["flops"], 1)
 
+    def test_grouped_inputs(self):
+        for family in ("a2111oi", "o2111ai"):
+            base = BASE.replace("nand2", family).replace(
+                ".A(a), .B(b)", ".A1(a), .A2(b), .B1(rst), .C1(clk), .D1(a)")
+            swapped = base.replace(".B1(rst), .C1(clk)", ".B1(clk), .C1(rst)")
+            compare(parse(base), parse(swapped))
+            crossed = base.replace(".A2(b), .B1(rst)", ".A2(rst), .B1(b)")
+            with self.assertRaises(ValueError):
+                compare(parse(base), parse(crossed))
+
     def test_reject_changes(self):
         for before, after in [("CLK(clk)", "CLK(a)"), ("RESET_B(rst)", "RESET_B(b)"),
                               (".D(d)", ".D(a)"), ("nand2", "and2"), (".A(a)", ".A(b)"),

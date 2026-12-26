@@ -155,3 +155,6 @@ single path or pin can occur in more than one corner. Reducing clock speed
 alone cannot resolve the electrical violations. The physical flow lacks
 package-specific supply source locations, so its IR drop estimate cannot
 establish a power integrity guarantee.
+
+See the [second layout experiment](REPAIR.md) for the clock and data buffer
+changes and their separate slow and fast estimates.
