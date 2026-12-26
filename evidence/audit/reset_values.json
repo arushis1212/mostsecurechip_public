@@ -1,0 +1,13 @@
+{
+  "scope": "mapped reset topology and values only, no electrical guarantee",
+  "checked": 9430,
+  "synchronizers": 6,
+  "datapath": 7680,
+  "mask_buffers": 640,
+  "spi_payload_and_crc": 1104,
+  "controls": [
+    "wrong stored polarity",
+    "wrong reset source"
+  ],
+  "topflat_sha256": "c7d64c92f8c6aaec3c680d9e8ffb038f3b640daa80cab43ab351b5c69e5e459e"
+}

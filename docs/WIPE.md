@@ -64,3 +64,24 @@ directly. B receives its alarm after two edges, then has four edges to
 complete its wipe. A sampled merger failure takes at most five edges by
 the same reasoning. These are composed bounds. They require continuing
 clock edges, working storage and no intervening reset.
+
+## External reset with the core clock stopped
+
+    python3 scripts/audit/reset_values.py build/ro
+    python3 scripts/regress.py interlock
+
+The [reset-value check](../evidence/audit/reset_values.json) traces the
+asynchronous control and reset polarity of 9,430 selected storage bits in
+the oscillator mapping. The 7,680 datapath bits include both shares and
+all gadget registers. Inverted storage in copy B requires a physical one
+for a logical zero. The checker verifies the corresponding inverter at
+each visible output. It also checks 640 buffered mask bits, 1,104 SPI
+payload and CRC bits and the six reset synchronizer flops. Deliberately
+changing a key bit's reset value or source must be detected.
+
+The [reset-tree audit](../pnr/README.md) separately checks all clock loads
+and both stages of the three reset chains after timing repair. These are
+ideal cell properties. A valid external reset can be asserted without a
+core clock. Without an independent detector, a stopped clock need not cause
+a reset. The [board example](../board/README.md) models the detector outputs
+as inputs. It makes no guarantee under invalid supply or actual clock faults.

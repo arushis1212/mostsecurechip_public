@@ -63,6 +63,7 @@ Read the [threat assessment](docs/THREATS.md) for DRAM disturbance, supply fault
 | Controller limits | 69,637 commands on both polarities, including refusal after 4,096 derivations and after epoch 65,535 |
 | Mask scheduling | One-step proof checks half-buffer updates and spacing of live captures. [Mapped checks](docs/NETLIST_CHECKS.md) cover mask wiring, share destinations and linear layer ranks |
 | [System alarm propagation](docs/WIPE.md) | Both copies DEAD and SPI storage cleared within three edges of sampled RNG failure. The composed bound to mask-only gadget storage is six edges |
+| [Asynchronous reset](docs/WIPE.md) | Checked reset values and control sources for 9,430 selected bits in the oscillator mapping, including copy B’s inverted storage |
 | [Optional external interlock](board/README.md) | Simulated monitor trips inhibited output and reset both copies with the core clock stopped. A fresh restart was required. External sensors and hardware remain unverified |
 | Command schedule | Induction checks command selection, status, the 1,500-cycle internal schedule, data selections, release and clearing against an independent countdown and call table for both polarities |
 | Planted errors | All 18 formal negative controls caught |
