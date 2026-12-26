@@ -132,8 +132,14 @@ produce different placements, delays and database hashes.
 retains the failures. This command prints the full record and exits nonzero
 if any checked corner or routing metric fails.
 
-    python3 pnr/report_routed.py pnr/core/build/qed_top.nl.v pnr/core/runs/<run>
+    python3 pnr/report_routed.py --include-final pnr/core/build/qed_top.nl.v pnr/core/runs/<run>
 
+Both Magic and KLayout reported zero design-rule errors. Their stream-out
+comparison reported zero XOR differences. Netgen reported zero unmatched
+pins, nets or devices and no property errors. The recorded GDS hashes refer
+to the first core only. The final directory was written even though the flow
+exited with status 2 and the combined checker rejects the design. The
+reported counts include 1,571 setup violations across three corners.
 The router reported zero remaining design-rule errors and antenna violations.
 The comparison after filler insertion matched all 68,530 logic and storage
 cells, including 11,698 flip-flops and the six output drivers. All eight

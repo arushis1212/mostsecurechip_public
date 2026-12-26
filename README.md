@@ -72,7 +72,7 @@ The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on both the simula
 
 ABC matched the [elaborated RTL and the serialized layout input](docs/NETLIST_CHECKS.md) at 11,698 flip-flops. The [clock-tree checkpoint](pnr/README.md) retained the mapped connectivity after buffer insertion. The same comparison passed after routing and filler insertion. It assumes ideal digital cells and the recorded toolchain.
 
-The [extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. The router reported zero remaining routing and antenna errors.
+The [extracted timing report](pnr/README.md) supersedes the nominal global-routing estimate. Worst setup slack was −6.259 ns at the slowest checked corner. Hold and fanout passed all nine corners. Slew and capacitance violations remain. Magic and KLayout reported zero design-rule errors and zero XOR differences. Netgen reported a layout-versus-schematic match. The router reported zero antenna errors. The combined signoff check failed.
 
 A [separate test layout](pnr/README.md) retained one 11-stage oscillator and two duplicate registers through routing. It passed the reported design-rule and layout-versus-schematic checks. This does not validate entropy or the full core.
 

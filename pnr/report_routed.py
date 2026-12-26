@@ -10,6 +10,32 @@ import compare
 import reset_tree
 
 
+def add_layout(record, final):
+    metrics = json.loads((final / "metrics.json").read_text())
+    views = ["gds/qed_top.gds", "mag_gds/qed_top.magic.gds",
+             "klayout_gds/qed_top.klayout.gds", "nl/qed_top.nl.v"]
+    hashes = {}
+    for name in views:
+        path = final / name
+        compare.check(path.stat().st_size > 0, f"empty {name}")
+        hashes[name] = sha256(path.read_bytes()).hexdigest()
+    compare.check(hashes["nl/qed_top.nl.v"] == record["comparison"]["physical_sha256"],
+                  "layout netlist differs from extracted result")
+    for corner, row in record["timing"].items():
+        for k, v in row.items():
+            compare.check(metrics[f"{k}__corner:{corner}"] == v, f"mismatched result {corner} {k}")
+    record["scope"] = "routed layout, geometry, LVS, extracted timing and connectivity"
+    record["layout_hashes"] = hashes
+    record["final_counts"] = {k: metrics[k] for k in check_layout.ZERO}
+    for k, v in record["final_counts"].items():
+        if v != 0 and k not in record["failing_checks"]:
+            record["failing_checks"].append(k)
+    for kind in ("setup", "hold"):
+        key = f"timing__{kind}__ws"
+        if metrics[key] < 0:
+            record["failing_checks"].append(key)
+
+
 def report(mapped, run):
     (sta,) = run.glob("*-openroad-stapostpnr/state_out.json")
     state = json.loads(sta.read_text())
@@ -44,8 +70,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mapped", type=Path)
     parser.add_argument("run", type=Path)
+    parser.add_argument("--include-final", action="store_true",
+                        help="also check both GDS streams, geometry and LVS results")
     args = parser.parse_args()
     record = report(args.mapped, args.run)
+    if args.include_final:
+        add_layout(record, args.run / "final")
     print(json.dumps(record, indent=2, allow_nan=False))
     if record["failing_checks"]:
         raise SystemExit("Routed checkpoint has failing checks. See failing_checks in the report.")

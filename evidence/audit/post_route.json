@@ -1,5 +1,5 @@
 {
-  "scope": "routed, extracted timing and digital connectivity only",
+  "scope": "routed layout, geometry, LVS, extracted timing and connectivity",
   "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
   "routing": {
     "route__drc_errors": 0,
@@ -120,7 +120,11 @@
     "nom_ss_100C_1v60 design__max_slew_violation__count",
     "nom_ss_100C_1v60 design__max_cap_violation__count",
     "nom_tt_025C_1v80 design__max_slew_violation__count",
-    "nom_tt_025C_1v80 design__max_cap_violation__count"
+    "nom_tt_025C_1v80 design__max_cap_violation__count",
+    "timing__setup_vio__count",
+    "design__max_slew_violation__count",
+    "design__max_cap_violation__count",
+    "timing__setup__ws"
   ],
   "ring_lengths": [
     11,
@@ -157,5 +161,33 @@
       "tied reset"
     ],
     "physical_sha256": "5c46b919c4fad254ecf042e3c22fd887cfdae74fac2cf2737004594530dc794d"
+  },
+  "layout_hashes": {
+    "gds/qed_top.gds": "ad5698c96027d1cffc31dedf24f3a1dfb35d46cb5e31b99e49a0912909c2c653",
+    "mag_gds/qed_top.magic.gds": "ad5698c96027d1cffc31dedf24f3a1dfb35d46cb5e31b99e49a0912909c2c653",
+    "klayout_gds/qed_top.klayout.gds": "f5ee887f96c0e58d7c4c4f94d6c6737448b94030905a929dcf90a601b3802019",
+    "nl/qed_top.nl.v": "5c46b919c4fad254ecf042e3c22fd887cfdae74fac2cf2737004594530dc794d"
+  },
+  "final_counts": {
+    "design__max_fanout_violation__count": 0,
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "design__lvs_property_fail__count": 0,
+    "design__lvs_unmatched_device__count": 0,
+    "design__lvs_unmatched_net__count": 0,
+    "design__lvs_unmatched_pin__count": 0,
+    "design__xor_difference__count": 0,
+    "route__antenna_violation__count": 0,
+    "antenna__violating__pins": 0,
+    "antenna__violating__nets": 0,
+    "timing__setup_vio__count": 1571,
+    "timing__hold_vio__count": 0,
+    "design__max_slew_violation__count": 19101,
+    "design__max_cap_violation__count": 13,
+    "timing__unannotated_net_filtered__count": 0
   }
 }
