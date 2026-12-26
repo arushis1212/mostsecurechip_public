@@ -2,7 +2,7 @@
 
 An open-source security chip that is designed around what can be proven about it.
 
-> **In development.** QED-1 has passed RTL simulation, five formal checks and an initial set of pre-layout wiring checks. Layout, physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
+> **In development.** QED-1 has passed RTL simulation, six formal checks and an initial set of pre-layout wiring checks. Layout, physical testing and independent review are still ahead. The chip has never been manufactured and is not ready for use.
 
 ## The idea
 
@@ -55,13 +55,14 @@ The full threat model, interface, module contracts and theorem list are in [docs
 | Masked data path equals an unmasked reference, for all shares, masks, inputs and commands | Proven (k-induction, one solver) |
 | Lifecycle and use counters only move forward; an alarm kills the chip on the next cycle | Proven (k-induction, one solver) |
 | The merger releases a value only when both copies agree | Proven (k-induction, one solver) |
-| One planted bug for each proof | All five caught |
+| [Core wipe after alarm or RNG failure](docs/WIPE.md) | Four clock edges, arbitrary initial state, both polarities, two solvers |
+| Planted errors | Seven caught across six properties |
 
 The [pre-layout wiring checks](docs/NETLIST_CHECKS.md) passed on a mapped sky130 design. They checked paths to the controllers, output pins and RNG, the inputs to both copies, and the survival of 7,907 security register bits. All five negative controls were detected.
 
 **Still open** are the masking and CRC checks, final netlist isolation, fault injection, leakage simulation, coverage, layout and independent review. The default design uses a simulated noise source.
 
-The formal results apply to the RTL. Each property has been checked with one solver.
+The formal results apply to the RTL. The four-edge wipe check uses two solvers. The other properties use one solver each.
 
 ## Run it
 

@@ -1,0 +1,75 @@
+# T8. Prove one-step implications for an arbitrary state of the entire copy.
+# Chaining them gives the four deadlines in SPEC section 8. No assumption
+# on inputs, prior provisioning, scheduling, masks, or initial flop values.
+[tasks]
+inv0 bw
+inv1 bw inverted
+yices0 yc
+yices1 yc inverted
+
+[options]
+mode bmc
+depth 5
+smtc wipe.smtc
+
+[engines]
+bw: smtbmc bitwuzla -- --noinit
+yc: smtbmc yices -- --noinit
+
+[script]
+read_verilog -sv qed_pkg.sv prims.sv ascon_lin.sv ascon_dom.sv qed_ctl.sv qed_dp.sv qed_copy.sv
+inverted: chparam -set INV 1 qed_copy
+hierarchy -check -top qed_copy
+proc
+setattr -mod -unset keep_hierarchy *
+flatten
+prep -top qed_copy
+memory_map
+opt -full
+check -assert
+
+[files]
+../rtl/qed_pkg.sv
+../rtl/prims.sv
+../rtl/ascon_lin.sv
+../rtl/ascon_dom.sv
+../rtl/qed_ctl.sv
+../rtl/qed_dp.sv
+../rtl/qed_copy.sv
+
+[file wipe.smtc]
+always 1
+# Edge 1. Reset supersedes an alarm. DEAD cannot be escaped without reset.
+assert (=> (and [rst_n] [-1:rst_n] (or [-1:alarm_i] [-1:rng_fail_i] [-1:dead_o])) (and [dead_o] (= [u_ctl.lc] #x6996) (= [status_o] #xf00f)))
+# Edge 2. Prove the delayed wipe trigger as well as the resulting values.
+assert (=> (and [rst_n] [-1:dead_o]) [wipe1])
+--pycode-begin--
+dp = "u_dp."
+permutation = dp + "u_ascon."
+for share in ("0", "1"):
+    trigger = "[-1:dead_o]" if share == "0" else "[-1:wipe1]"
+    regs = {dp + name + share: 256 for name in ("ka", "ks", "w")}
+    regs[permutation + "s" + share] = 320
+    if share == "0":
+        regs.update({"u_dp.pcr": 256, "u_dp.o0": 64, "u_dp.o1": 64, "lane_o": 64})
+    for reg, width in regs.items():
+        output(f"assert (=> (or (not [rst_n]) {trigger}) (= [{reg}] (_ bv0 {width})))")
+# Edge 4. Check each RTL product register, not just its XOR output.
+cleared = "(and [rst_n] [-1:dead_o] " + " ".join(
+    f"(= [-1:{permutation}s{s}] (_ bv0 320))" for s in (0, 1)) + ")"
+for x in range(320):
+    g = permutation + f"g_w[{x//64}].g_b[{x%64}].u_sec_and."
+    mask = f"(= ((_ extract {x} {x}) [-1:{permutation}zbuf]) #b1)"
+    output(f"assert (=> {cleared} (and (not [{g}i0]) (not [{g}i1]) (= [{g}c0] {mask}) (= [{g}c1] {mask})))")
+# Also assert the trigger sequence against the original alarm or RNG failure.
+# A later reset ends the interval. Reset clearing is asserted above.
+for age in range(1, 5):
+    output(f"always {age}")
+    held = " ".join(f"[-{i}:rst_n]" for i in range(1, age + 1))
+    active = f"(and [rst_n] {held} (or [-{age}:alarm_i] [-{age}:rng_fail_i]))"
+    output(f"assert (=> {active} (and [dead_o] (= [u_ctl.lc] #x6996)))")
+    if age >= 2:
+        output(f"assert (=> {active} [wipe1])")
+    if age >= 3:
+        output(f"assert (=> {active} (and (= [{permutation}s0] (_ bv0 320)) (= [{permutation}s1] (_ bv0 320))))")
+--pycode-end--

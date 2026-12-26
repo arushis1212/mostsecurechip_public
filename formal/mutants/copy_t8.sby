@@ -1,0 +1,23 @@
+# Run the same assertions against an incorrect key clear and a wrong product.
+[tasks]
+key
+product
+
+--pycode-begin--
+from pathlib import Path
+source = Path("../copy_t8.sby").read_text()
+body = source[source.index("[options]"):]
+body = body.replace("../rtl/", "../../rtl/").replace("depth 5", "depth 2\nexpect fail")
+for line in body.splitlines():
+    if line.startswith(("yc:", "inverted:")):
+        continue
+    if line.startswith("read_verilog"):
+        if task == "key":
+            name, edit = "qed_dp.sv", "s/ka1_next = '0;/ka1_next = ka1;/"
+        else:
+            name, edit = "prims.sv", "s/i0 <= a0 & b0;/i0 <= a0 | b0;/"
+        output(f'exec -expect-return 0 -- sed "{edit}" {name} > mutated.sv')
+        output(f'exec -expect-return 1 -- cmp -s {name} mutated.sv')
+        line = line.replace(name, "mutated.sv")
+    output(line.removeprefix("bw: "))
+--pycode-end--
