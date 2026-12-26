@@ -125,3 +125,33 @@ selected for detailed routing. No timing constraint was relaxed. The
 repair trial used one OpenROAD thread, with three for detailed routing.
 The configuration now enables this repair for new runs. Rerouting can
 produce different placements, delays and database hashes.
+
+## Extracted results for the 180 µm candidate
+
+**This layout fails the 25 ns timing target.** The [routed report](../evidence/audit/post_route.json)
+retains the failures. This command prints the full record and exits nonzero
+if any checked corner or routing metric fails.
+
+    python3 pnr/report_routed.py pnr/core/build/qed_top.nl.v pnr/core/runs/<run>
+
+The router reported zero remaining design-rule errors and antenna violations.
+The comparison after filler insertion matched all 68,530 logic and storage
+cells, including 11,698 flip-flops and the six output drivers. All eight
+oscillator chains and all three reset synchronizers were retained. The hashes
+link this file to the serialized input used by the elaborated RTL comparison.
+These are digital connectivity checks. Delay and physical performance require
+a separate result.
+
+| RC at slow process, 100 °C, 1.60 V | Worst setup slack (ns) | Setup violations | Slew violations | Capacitance violations |
+|---|---:|---:|---:|---:|
+| Minimum | −3.748 | 325 | 10,362 | 2 |
+| Nominal | −4.993 | 508 | 14,150 | 6 |
+| Maximum | −6.259 | 738 | 19,101 | 13 |
+
+The nine corners had positive hold slack, no fanout violations and no
+filtered annotation gaps. Several typical and fast corners also failed slew
+or capacitance checks. The table counts reported violations by corner. A
+single path or pin can occur in more than one corner. Reducing clock speed
+alone cannot resolve the electrical violations. The physical flow lacks
+package-specific supply source locations, so its IR drop estimate cannot
+establish a power integrity guarantee.

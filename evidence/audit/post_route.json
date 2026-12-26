@@ -1,0 +1,161 @@
+{
+  "scope": "routed, extracted timing and digital connectivity only",
+  "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+  "routing": {
+    "route__drc_errors": 0,
+    "route__antenna_violation__count": 0,
+    "antenna__violating__pins": 0,
+    "antenna__violating__nets": 0
+  },
+  "timing": {
+    "max_ff_n40C_1v95": {
+      "timing__setup__ws": 13.866560736584148,
+      "timing__hold__ws": 0.05034250936389881,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 4,
+      "design__max_cap_violation__count": 6,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "max_ss_100C_1v60": {
+      "timing__setup__ws": -6.258995277000097,
+      "timing__hold__ws": 0.6485723253144513,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 738,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 19101,
+      "design__max_cap_violation__count": 13,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "max_tt_025C_1v80": {
+      "timing__setup__ws": 8.058226314307033,
+      "timing__hold__ws": 0.23895952559724726,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 1117,
+      "design__max_cap_violation__count": 5,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "min_ff_n40C_1v95": {
+      "timing__setup__ws": 14.75320884994325,
+      "timing__hold__ws": 0.05077249875349706,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "min_ss_100C_1v60": {
+      "timing__setup__ws": -3.7482391584775687,
+      "timing__hold__ws": 0.704524902802747,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 325,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 10362,
+      "design__max_cap_violation__count": 2,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "min_tt_025C_1v80": {
+      "timing__setup__ws": 9.383749154426365,
+      "timing__hold__ws": 0.22630387093701382,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 67,
+      "design__max_cap_violation__count": 0,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "nom_ff_n40C_1v95": {
+      "timing__setup__ws": 14.315511847800854,
+      "timing__hold__ws": 0.053133721149049774,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 2,
+      "design__max_cap_violation__count": 2,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "nom_ss_100C_1v60": {
+      "timing__setup__ws": -4.993275267927355,
+      "timing__hold__ws": 0.7180334308146183,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 508,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 14150,
+      "design__max_cap_violation__count": 6,
+      "timing__unannotated_net_filtered__count": 0
+    },
+    "nom_tt_025C_1v80": {
+      "timing__setup__ws": 8.729351710781565,
+      "timing__hold__ws": 0.23357827444469695,
+      "design__max_fanout_violation__count": 0,
+      "timing__setup_vio__count": 0,
+      "timing__hold_vio__count": 0,
+      "design__max_slew_violation__count": 335,
+      "design__max_cap_violation__count": 2,
+      "timing__unannotated_net_filtered__count": 0
+    }
+  },
+  "failing_checks": [
+    "max_ff_n40C_1v95 design__max_slew_violation__count",
+    "max_ff_n40C_1v95 design__max_cap_violation__count",
+    "max_ss_100C_1v60 timing__setup__ws",
+    "max_ss_100C_1v60 timing__setup_vio__count",
+    "max_ss_100C_1v60 design__max_slew_violation__count",
+    "max_ss_100C_1v60 design__max_cap_violation__count",
+    "max_tt_025C_1v80 design__max_slew_violation__count",
+    "max_tt_025C_1v80 design__max_cap_violation__count",
+    "min_ss_100C_1v60 timing__setup__ws",
+    "min_ss_100C_1v60 timing__setup_vio__count",
+    "min_ss_100C_1v60 design__max_slew_violation__count",
+    "min_ss_100C_1v60 design__max_cap_violation__count",
+    "min_tt_025C_1v80 design__max_slew_violation__count",
+    "nom_ff_n40C_1v95 design__max_slew_violation__count",
+    "nom_ff_n40C_1v95 design__max_cap_violation__count",
+    "nom_ss_100C_1v60 timing__setup__ws",
+    "nom_ss_100C_1v60 timing__setup_vio__count",
+    "nom_ss_100C_1v60 design__max_slew_violation__count",
+    "nom_ss_100C_1v60 design__max_cap_violation__count",
+    "nom_tt_025C_1v80 design__max_slew_violation__count",
+    "nom_tt_025C_1v80 design__max_cap_violation__count"
+  ],
+  "ring_lengths": [
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37
+  ],
+  "comparison": {
+    "logic_and_storage": 68530,
+    "outputs": 6,
+    "flops": 11698,
+    "controls": [
+      "D",
+      "CLK",
+      "RESET_B"
+    ],
+    "mapped_sha256": "6fecd9820f2c77a46fbed21eb7b247f7257b0ef232e30fed590929a7530192ff",
+    "physical_sha256": "5c46b919c4fad254ecf042e3c22fd887cfdae74fac2cf2737004594530dc794d"
+  },
+  "reset": {
+    "synchronized_reset_loads": [
+      3150,
+      4271,
+      4271
+    ],
+    "synchronizer_pairs": 3,
+    "clock_loads": 11698,
+    "negative_controls": [
+      "tied clock",
+      "tied reset"
+    ],
+    "physical_sha256": "5c46b919c4fad254ecf042e3c22fd887cfdae74fac2cf2737004594530dc794d"
+  }
+}
